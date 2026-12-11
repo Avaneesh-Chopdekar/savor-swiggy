@@ -13,7 +13,8 @@ from typing import Literal
 from app.adapters.swiggy.base import SwiggyClient
 from app.adapters.swiggy.dto import Address, MenuItem, RestaurantSummary
 from app.adapters.swiggy.errors import SwiggyNotFoundError
-from app.domain import DEFAULT_MEAL_BUDGET_PAISE
+from app.domain import DEFAULT_MEAL_BUDGET_PAISE, NutritionAssessment, NutritionProvenance
+from app.services.nutrition import NutritionService, NutritionSourceInfo
 
 SortOrder = Literal["rating", "fastest", "cheapest"]
 DIET_ANY = "any"
@@ -68,6 +69,7 @@ class DiscoveryResult:
 class MenuItemView:
     item: MenuItem
     fits_budget: bool
+    nutrition: NutritionAssessment
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,13 +85,17 @@ class MenuView:
     item_count: int
     fits_budget_count: int
     meal_budget_paise: int
+    nutrition_source: NutritionSourceInfo
+    nutrition_ifct_count: int
+    nutrition_estimated_count: int
 
 
 class DiscoveryService:
     """Address resolution, restaurant filtering, and menu preparation."""
 
-    def __init__(self, client: SwiggyClient) -> None:
+    def __init__(self, client: SwiggyClient, nutrition: NutritionService) -> None:
         self._client = client
+        self._nutrition = nutrition
 
     async def _load_addresses(self) -> list[Address]:
         addresses = await self._client.get_addresses()
@@ -176,13 +182,26 @@ class DiscoveryService:
         sections: list[MenuSectionView] = []
         item_count = 0
         fits_budget_count = 0
+        ifct_count = 0
+        estimated_count = 0
         for section in menu.sections:
             item_views: list[MenuItemView] = []
             for item in section.items:
                 fits_budget = item.price_paise <= meal_budget_paise
+                nutrition = self._nutrition.assess_item(item)
+                if nutrition.provenance is NutritionProvenance.IFCT_DERIVED:
+                    ifct_count += 1
+                else:
+                    estimated_count += 1
                 item_count += 1
                 fits_budget_count += int(fits_budget)
-                item_views.append(MenuItemView(item=item, fits_budget=fits_budget))
+                item_views.append(
+                    MenuItemView(
+                        item=item,
+                        fits_budget=fits_budget,
+                        nutrition=nutrition,
+                    )
+                )
             sections.append(MenuSectionView(name=section.name, items=item_views))
 
         return MenuView(
@@ -191,6 +210,9 @@ class DiscoveryService:
             item_count=item_count,
             fits_budget_count=fits_budget_count,
             meal_budget_paise=meal_budget_paise,
+            nutrition_source=self._nutrition.source_info,
+            nutrition_ifct_count=ifct_count,
+            nutrition_estimated_count=estimated_count,
         )
 
 

@@ -5,6 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from app.domain.nutrition import (
+    Confidence,
+    NutrientRange,
+    NutritionAssessment,
+    NutritionFacts,
+    NutritionProvenance,
+)
+
 DEFAULT_MEAL_BUDGET_PAISE = 30_000
 
 
@@ -44,3 +52,17 @@ class ViewerPreferences:
     @property
     def prefers_vegetarian(self) -> bool:
         return self.diet_type in {DietType.VEGETARIAN, DietType.VEGAN}
+
+
+__all__ = [
+    "DEFAULT_MEAL_BUDGET_PAISE",
+    "Confidence",
+    "DietType",
+    "NutrientRange",
+    "NutritionAssessment",
+    "NutritionFacts",
+    "NutritionProvenance",
+    "NutritionSource",
+    "SwiggyMode",
+    "ViewerPreferences",
+]

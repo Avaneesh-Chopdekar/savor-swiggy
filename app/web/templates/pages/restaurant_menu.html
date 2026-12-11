@@ -83,6 +83,26 @@
   </span>
 </div>
 
+<div class="mt-3 rounded-2xl border border-base-300 bg-base-100 px-5 py-4">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex items-start gap-3">
+      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+        <i data-lucide="flask-conical" class="h-4 w-4"></i>
+      </span>
+      <div>
+        <p class="text-sm font-semibold">Nutrition is estimated and labelled as such.</p>
+        <p class="mt-0.5 text-xs leading-5 text-base-content/50">
+          {{ menu.nutrition_ifct_count }} recipe-based and {{ menu.nutrition_estimated_count }} heuristic estimates from {{ menu.nutrition_source.name }}. Open any item for its method, confidence, and range.
+        </p>
+      </div>
+    </div>
+    <a href="/nutrition" class="btn btn-ghost btn-sm gap-1.5">
+      How estimates work
+      <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+    </a>
+  </div>
+</div>
+
 {% if menu.sections %}
 <div class="mt-8 space-y-10">
   {% for section in menu.sections %}
@@ -108,7 +128,10 @@
 
 <p class="mt-8 flex items-start gap-2 text-[11px] leading-5 text-base-content/40">
   <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
-  Menu names, prices, and availability are locally generated mock data. Nutrition values are not
-  shown yet; Phase 3 adds IFCT-backed and estimated figures with provenance labels.
+  <span>
+    Menu names, prices, and availability are locally generated mock data. Nutrition figures are
+    estimates with provenance and uncertainty, not lab-verified values.
+    <a href="/nutrition" class="link link-hover font-medium text-primary">Read the method.</a>
+  </span>
 </p>
 {% endblock %}

@@ -10,9 +10,26 @@ def test_home_renders_the_foundation_shell(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert "Savor" in response.text
-    assert "Phase 2 · Discovery online" in response.text
+    assert "Phase 3 · Nutrition online" in response.text
     assert "Mock data" in response.text
     assert "Good food." in response.text
+
+
+def test_nutrition_method_page_explains_provenance(client: TestClient) -> None:
+    response = client.get("/nutrition")
+
+    assert response.status_code == 200
+    assert "Nutrition you can question." in response.text
+    assert "IFCT-derived" in response.text
+    assert "Estimated" in response.text
+    assert "Verified" in response.text
+    assert "not the complete" in response.text
+    assert "recipe templates" in response.text
+    assert "Active data source" in response.text
+    assert "Same menu, different confidence" in response.text
+    assert "Masala Dosa" in response.text
+    assert "Chef's Seasonal Platter" in response.text or "Seasonal Platter" in response.text
+    assert "Heuristic estimate" in response.text
 
 
 def test_adapter_status_partial_is_mock_labelled(client: TestClient) -> None:

@@ -1,0 +1,22 @@
+{% set labels = {
+  "ifct_derived": "IFCT-derived",
+  "estimated": "Estimated",
+  "verified": "Verified"
+} %}
+{% set styles = {
+  "ifct_derived": "badge-primary badge-outline",
+  "estimated": "badge-warning badge-outline",
+  "verified": "badge-success"
+} %}
+{% set icons = {
+  "ifct_derived": "database",
+  "estimated": "sparkles",
+  "verified": "badge-check"
+} %}
+<span
+  class="badge badge-xs gap-1 {{ styles.get(assessment.provenance, 'badge-ghost') }}"
+  title="{{ assessment.method }} · confidence {{ assessment.confidence }} · ±{{ assessment.uncertainty_pct }}%"
+>
+  <i data-lucide="{{ icons.get(assessment.provenance, 'info') }}" class="h-2.5 w-2.5"></i>
+  {{ labels.get(assessment.provenance, assessment.provenance) }}
+</span>

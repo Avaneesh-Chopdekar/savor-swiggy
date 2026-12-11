@@ -9,10 +9,11 @@ being built as a modular monolith with thin FastAPI routes, service-layer
 business logic, repository-backed persistence, and interchangeable Swiggy
 adapters.
 
-> **Prototype status:** Phase 2 (mock discovery) is complete. The app browses
-> a local mock Swiggy catalog with address, diet, budget, and sort filters. It
-> does not contact Swiggy or place real orders. Nutrition values will always be
-> labelled as verified, database-backed, or estimated.
+> **Prototype status:** Phase 3 (nutrition estimates) is complete. The app
+> browses a local mock Swiggy catalog with address, diet, budget, and sort
+> filters, and every menu item shows a provenance-labelled nutrition estimate.
+> It does not contact Swiggy or place real orders. Verified, IFCT-derived, and
+> estimated figures are always distinguished.
 
 ## Stack
 
@@ -39,7 +40,9 @@ What works today:
 
 - `/discover` — address picker, search, diet/budget filters, and sorting over
   the mock catalog.
-- `/restaurants/{id}` — menu with per-item budget fit.
+- `/restaurants/{id}` — menu with per-item budget fit and provenance-labelled
+  nutrition estimates.
+- `/nutrition` — how estimates, confidence ranges, and provenance labels work.
 - `/healthz` — JSON health snapshot.
 
 The address selection is remembered in a local cookie; the meal budget and diet
@@ -105,18 +108,37 @@ tests/            # unit, contract, and integration tests
   mock adapter contract, asset pipeline, tests.
 - **Phase 2 — Mock discovery (done):** address picker, restaurant search,
   filters, budget fit, and restaurant menus.
-- **Phase 3 — Nutrition (next):** IFCT-backed values, estimator, provenance
-  badges.
-- **Phase 4 — Decision engine:** budget and nutrition-aware ranking and plans.
+- **Phase 3 — Nutrition (done):** recipe-based estimates, heuristic fallbacks,
+  confidence ranges, and provenance badges.
+- **Phase 4 — Decision engine (next):** budget and nutrition-aware ranking and
+  plans.
 - **Phase 5 — Cart and safe ordering:** mock cart, confirmation gate,
   idempotency; no real orders.
 - **Phase 6 — Live Swiggy:** OAuth 2.1 + PKCE and MCP tools, gated behind an
   explicit configuration switch.
+
+## Nutrition data
+
+Phase 3 ships a small, hand-curated reference table of per-100 g food values
+modelled on IFCT composition tables. `LocalIfctSource` implements the
+`NutritionDataSource` protocol, so a USDA or Open Food Facts adapter can replace
+it without touching the service or templates.
+
+- A matched **recipe template** produces an `IFCT_DERIVED` estimate from weighed
+  ingredients, with medium or high confidence.
+- An unknown dish falls back to a dish-type **heuristic** (`ESTIMATED`), with low
+  confidence and a ±40% range.
+- `VERIFIED` is reserved for restaurant- or lab-supplied values and is not used
+  for the mock catalog.
+
+The bundled table is **not** the complete or licensed IFCT database, and dish
+values are not lab-verified. The `/nutrition` page explains this in-app.
 
 ## Safety and data notes
 
 - Savor does not place orders without an explicit confirmation step.
 - Live Swiggy integration is not enabled in this phase.
 - Mock data is clearly labelled in the UI.
-- Nutrition values are estimates unless they carry a verified source badge.
+- Nutrition values are estimates unless they carry a verified source badge; the
+  current mock catalog has no verified values.
 - Swiggy credentials, if added later, stay server-side and are never committed.

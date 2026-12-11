@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import pytest
 
+from app.adapters.nutrition import LocalIfctSource
 from app.adapters.swiggy.errors import SwiggyNotFoundError
 from app.adapters.swiggy.mock import MockSwiggyClient
 from app.services.discovery import DiscoveryService
+from app.services.nutrition import NutritionService
 
 
 @pytest.fixture
 def service() -> DiscoveryService:
-    return DiscoveryService(MockSwiggyClient(latency_ms=0))
+    return DiscoveryService(
+        MockSwiggyClient(latency_ms=0),
+        NutritionService(LocalIfctSource()),
+    )
 
 
 async def test_default_address_and_budget_marks(service: DiscoveryService) -> None:
@@ -103,6 +108,8 @@ async def test_menu_annotates_items_against_budget(
 
     assert menu.item_count == 4
     assert menu.fits_budget_count == 2
+    assert menu.nutrition_ifct_count == 4
+    assert menu.nutrition_estimated_count == 0
     items = {
         view.item.name: view.fits_budget for section in menu.sections for view in section.items
     }
@@ -110,6 +117,10 @@ async def test_menu_annotates_items_against_budget(
     assert items["Peanut Butter Toast"] is True
     assert items["Grilled Chicken Bowl"] is False
     assert items["Paneer Power Bowl"] is False
+
+    views = [view for section in menu.sections for view in section.items]
+    assert all(view.nutrition.facts.calories_kcal > 0 for view in views)
+    assert all(view.nutrition.is_ifct_based for view in views)
 
 
 async def test_unknown_menu_raises_not_found(service: DiscoveryService) -> None:

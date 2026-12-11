@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Nutrition method · Savor{% endblock %}
+
+{% block content %}
+<div class="mb-5">
+  <a href="/discover" class="btn btn-ghost btn-sm -ml-2 gap-2">
+    <i data-lucide="arrow-left" class="h-4 w-4"></i>
+    Back to discovery
+  </a>
+</div>
+
+<header
+  class="relative overflow-hidden rounded-[2rem] border border-base-300 bg-base-200/60 px-6 py-9 sm:px-10"
+>
+  <div
+    class="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-secondary/15 blur-3xl"
+  ></div>
+  <div class="relative max-w-3xl">
+    <span class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary">
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-success"></span>
+      Phase 3 · Nutrition estimates
+    </span>
+    <h1 class="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Nutrition you can question.</h1>
+    <p class="mt-4 text-sm leading-6 text-base-content/65 sm:text-base">
+      Every calorie and macro figure in Savor carries a provenance label, a confidence level, and
+      an uncertainty range. Nothing is presented as lab-verified unless it actually is.
+    </p>
+  </div>
+</header>
+
+<section class="mt-6 grid gap-4 md:grid-cols-3" aria-label="Provenance tiers">
+  <article class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-3 p-5">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-success/10 text-success">
+        <i data-lucide="badge-check" class="h-5 w-5"></i>
+      </span>
+      <h2 class="card-title text-base">Verified</h2>
+      <p class="text-sm leading-6 text-base-content/60">
+        A restaurant-supplied or lab-tested value. This tier is reserved for real verified data
+        and is not used for the current mock catalog.
+      </p>
+    </div>
+  </article>
+  <article class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-3 p-5">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+        <i data-lucide="database" class="h-5 w-5"></i>
+      </span>
+      <h2 class="card-title text-base">IFCT-derived</h2>
+      <p class="text-sm leading-6 text-base-content/60">
+        Built from a weighed recipe template mapped to a bundled reference composition table.
+        Honest about its ingredient assumptions, but still an estimate.
+      </p>
+    </div>
+  </article>
+  <article class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-3 p-5">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-warning/10 text-warning">
+        <i data-lucide="sparkles" class="h-5 w-5"></i>
+      </span>
+      <h2 class="card-title text-base">Estimated</h2>
+      <p class="text-sm leading-6 text-base-content/60">
+        A coarse dish-type heuristic with low confidence and a wide range. Used when no recipe
+        template matches an unfamiliar menu item.
+      </p>
+    </div>
+  </article>
+</section>
+
+<section class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-bold tracking-tight">Same menu, different confidence</h2>
+      <p class="mt-1 text-sm leading-6 text-base-content/60">
+        A named dish with a recipe and an unfamiliar dish do not get the same treatment.
+      </p>
+    </div>
+    <span class="badge badge-ghost badge-sm">Worked examples</span>
+  </div>
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    {% for example in examples %}
+    {% set assessment = example.assessment %}
+    <article class="rounded-2xl border border-base-300 bg-base-200/40 p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="font-semibold leading-tight">{{ example.title }}</h3>
+          <p class="mt-1 text-xs leading-5 text-base-content/50">{{ example.caption }}</p>
+        </div>
+        {% include "components/nutrition_badge.html" %}
+      </div>
+      <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span class="text-xl font-black tracking-tight">
+          {{ assessment.facts.calories_kcal | round | int }}
+          <span class="text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+            kcal
+          </span>
+        </span>
+        <span class="text-sm font-medium text-base-content/65">
+          {{ "%.1f" | format(assessment.facts.protein_g) }} g protein
+        </span>
+        <span class="badge badge-ghost badge-sm capitalize">
+          {{ assessment.confidence }} confidence
+        </span>
+      </div>
+      <p class="mt-3 text-xs leading-5 text-base-content/60">{{ assessment.method }}</p>
+      <p class="mt-1 text-[11px] leading-5 text-base-content/45">
+        Calories {{ assessment.calories_range.low | round | int }}–{{
+        assessment.calories_range.high | round | int }} kcal · protein {{
+        "%.1f" | format(assessment.protein_range.low) }}–{{
+        "%.1f" | format(assessment.protein_range.high) }} g · ±{{
+        assessment.uncertainty_pct }}%
+      </p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
+  <div class="flex items-center gap-3">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+      <i data-lucide="list-checks" class="h-5 w-5"></i>
+    </span>
+    <h2 class="text-lg font-bold tracking-tight">How a figure is built</h2>
+  </div>
+  <ol class="mt-4 grid gap-3 sm:grid-cols-2">
+    <li class="rounded-xl border border-base-200 bg-base-200/40 p-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/40">Step 1</p>
+      <p class="mt-1 text-sm font-semibold">Match the dish</p>
+      <p class="mt-1 text-sm leading-6 text-base-content/60">
+        The item name is matched to a curated recipe template, choosing the most specific keyword
+        match. Unknown dishes fall back to a dish-type heuristic.
+      </p>
+    </li>
+    <li class="rounded-xl border border-base-200 bg-base-200/40 p-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/40">Step 2</p>
+      <p class="mt-1 text-sm font-semibold">Weigh the ingredients</p>
+      <p class="mt-1 text-sm leading-6 text-base-content/60">
+        Each template lists ingredients and gram portions, which are scaled from per-100 g
+        reference values and summed for the serving.
+      </p>
+    </li>
+    <li class="rounded-xl border border-base-200 bg-base-200/40 p-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/40">Step 3</p>
+      <p class="mt-1 text-sm font-semibold">Attach uncertainty</p>
+      <p class="mt-1 text-sm leading-6 text-base-content/60">
+        Confidence decides the range: high ±12%, medium ±20%, heuristic low ±40%. The range is
+        shown alongside the point estimate.
+      </p>
+    </li>
+    <li class="rounded-xl border border-base-200 bg-base-200/40 p-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/40">Step 4</p>
+      <p class="mt-1 text-sm font-semibold">Show the receipt</p>
+      <p class="mt-1 text-sm leading-6 text-base-content/60">
+        Every menu item expands to show its method, confidence, range, and ingredient basis. No
+        hidden assumptions.
+      </p>
+    </li>
+  </ol>
+</section>
+
+<section class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex items-start gap-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary/10 text-secondary">
+        <i data-lucide="flask-conical" class="h-5 w-5"></i>
+      </span>
+      <div>
+        <h2 class="text-lg font-bold tracking-tight">Active data source</h2>
+        <p class="mt-1 text-sm font-semibold">{{ source.name }}</p>
+        <p class="text-xs text-base-content/50">{{ source.edition }}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <span class="badge badge-ghost badge-sm">{{ source.food_count }} reference foods</span>
+      <span class="badge badge-ghost badge-sm">{{ source.recipe_count }} recipe templates</span>
+      <span class="badge badge-ghost badge-sm">{{ source.heuristic_count }} heuristics</span>
+    </div>
+  </div>
+  <p class="mt-4 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm leading-6 text-base-content/70">
+    <span class="font-semibold">Read this first.</span> {{ source.disclaimer }}
+  </p>
+</section>
+
+<section
+  class="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-base-300 bg-base-200/50 px-5 py-5 sm:flex-row sm:items-center"
+>
+  <div>
+    <h2 class="text-base font-bold">See it on a real menu</h2>
+    <p class="mt-1 text-sm text-base-content/60">
+      Open any mock restaurant to compare recipe-based and heuristic estimates side by side.
+    </p>
+  </div>
+  <a href="/discover" class="btn btn-primary btn-sm gap-2">
+    Browse menus
+    <i data-lucide="arrow-right" class="h-4 w-4"></i>
+  </a>
+</section>
+
+<p class="mt-6 flex items-start gap-2 text-[11px] leading-5 text-base-content/40">
+  <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+  Savor is a prototype using mock menus. These estimates are for product demonstration and should
+  not be used for medical or dietary decisions.
+</p>
+{% endblock %}

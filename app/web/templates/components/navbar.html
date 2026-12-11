@@ -27,6 +27,13 @@
         Discover
       </a>
       <a
+        href="/nutrition"
+        class="btn btn-ghost btn-sm {% if active == 'nutrition' %}btn-active{% endif %}"
+        {% if active == 'nutrition' %}aria-current="page"{% endif %}
+      >
+        Nutrition
+      </a>
+      <a
         href="/"
         class="btn btn-ghost btn-sm {% if active == 'home' %}btn-active{% endif %}"
         {% if active == 'home' %}aria-current="page"{% endif %}
@@ -40,6 +47,14 @@
       <a href="/discover" class="btn btn-primary btn-sm gap-1.5 md:hidden">
         <i data-lucide="utensils" class="h-3.5 w-3.5"></i>
         Discover
+      </a>
+      <a
+        href="/nutrition"
+        class="btn btn-ghost btn-circle btn-sm md:hidden"
+        aria-label="Nutrition method"
+        title="Nutrition method"
+      >
+        <i data-lucide="flask-conical" class="h-4 w-4"></i>
       </a>
       {% if swiggy_mode == "mock" %}
       <span

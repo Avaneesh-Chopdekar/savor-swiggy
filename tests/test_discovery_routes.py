@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -82,6 +83,48 @@ def test_menu_page_renders_items_with_budget_badges(client: TestClient) -> None:
     assert "Masala Dosa" in response.text
     assert "Within budget" in response.text
     assert "Mock menu" in response.text
+
+
+def test_menu_page_shows_nutrition_with_provenance(client: TestClient) -> None:
+    response = client.get("/restaurants/rest_dosa_junction")
+
+    assert response.status_code == 200
+    assert "kcal" in response.text
+    assert "g protein" in response.text
+    assert "IFCT-derived" in response.text
+    assert "Estimate details" in response.text
+    assert "Recipe template" in response.text
+    assert "Nutrition is estimated and labelled as such." in response.text
+    assert "4 recipe-based and 0 heuristic estimates" in response.text
+    assert "How estimates work" in response.text
+
+
+def test_menu_page_uses_heuristic_for_an_unmatched_item(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.adapters.swiggy import fixtures
+
+    menu = fixtures.MENUS["rest_dosa_junction"].model_copy(deep=True)
+    menu.sections[0].items[0] = (
+        menu.sections[0].items[0].model_copy(update={"name": "Chef Special Platter"})
+    )
+
+    async def fake_get_restaurant_menu(restaurant_id: str):
+        return menu
+
+    monkeypatch.setattr(
+        client.app.state.swiggy_client,
+        "get_restaurant_menu",
+        fake_get_restaurant_menu,
+    )
+
+    response = client.get("/restaurants/rest_dosa_junction")
+
+    assert response.status_code == 200
+    assert "Chef Special Platter" in response.text
+    assert "Estimated" in response.text
+    assert "Heuristic estimate" in response.text
 
 
 def test_unknown_restaurant_uses_the_404_template(client: TestClient) -> None:

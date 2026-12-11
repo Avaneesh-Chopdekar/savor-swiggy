@@ -40,5 +40,63 @@
       <span class="badge badge-warning badge-xs">Unavailable</span>
       {% endif %}
     </div>
+
+    {% set assessment = view.nutrition %}
+    <div class="mt-3 rounded-xl border border-base-200 bg-base-200/40 px-3 py-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span class="inline-flex items-baseline gap-1">
+          <span class="text-sm font-bold">{{ assessment.facts.calories_kcal | round | int }}</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+            kcal
+          </span>
+        </span>
+        <span class="text-xs font-medium text-base-content/65">
+          {{ "%.1f" | format(assessment.facts.protein_g) }} g protein
+        </span>
+        <span class="text-[11px] text-base-content/40">
+          {{ "%.1f" | format(assessment.facts.carbs_g) }} g carbs ·
+          {{ "%.1f" | format(assessment.facts.fat_g) }} g fat
+        </span>
+        <span class="ml-auto">
+          {% include "components/nutrition_badge.html" %}
+        </span>
+      </div>
+      <details class="group mt-1.5">
+        <summary
+          class="cursor-pointer list-none text-[11px] font-medium text-base-content/45 hover:text-primary"
+        >
+          Estimate details
+          <span class="text-base-content/30">·</span>
+          ±{{ assessment.uncertainty_pct }}%
+        </summary>
+        <div
+          class="mt-2 space-y-1 border-t border-base-200 pt-2 text-[11px] leading-5 text-base-content/55"
+        >
+          <p>
+            <span class="font-semibold text-base-content/70">Method:</span>
+            {{ assessment.method }}
+          </p>
+          <p>
+            <span class="font-semibold text-base-content/70">Confidence:</span>
+            <span class="capitalize">{{ assessment.confidence }}</span>
+            · calories
+            {{ assessment.calories_range.low | round | int }}–{{ assessment.calories_range.high
+            | round | int }} kcal · protein
+            {{ "%.1f" | format(assessment.protein_range.low) }}–{{
+            "%.1f" | format(assessment.protein_range.high) }} g
+          </p>
+          {% if assessment.basis %}
+          <ul class="mt-1 grid gap-0.5 sm:grid-cols-2">
+            {% for line in assessment.basis %}
+            <li class="flex gap-1.5">
+              <span class="text-base-content/30">–</span>
+              <span>{{ line }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </details>
+    </div>
   </div>
 </article>

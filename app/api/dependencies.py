@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from functools import lru_cache
 from typing import Annotated, cast
 
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.nutrition import LocalIfctSource, NutritionDataSource
 from app.adapters.swiggy.base import SwiggyClient
 from app.domain import ViewerPreferences
 from app.repositories.preferences import PreferencesRepository
 from app.services.discovery import DiscoveryService
+from app.services.nutrition import NutritionService
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -44,9 +47,24 @@ async def get_viewer_preferences(
     return await repository.get_viewer_preferences()
 
 
+@lru_cache
+def get_nutrition_source() -> NutritionDataSource:
+    """Return the process-wide nutrition data source."""
+
+    return LocalIfctSource()
+
+
+@lru_cache
+def get_nutrition_service() -> NutritionService:
+    """Return the process-wide nutrition assessment service."""
+
+    return NutritionService(get_nutrition_source())
+
+
 def get_discovery_service(
     client: Annotated[SwiggyClient, Depends(get_swiggy_client)],
+    nutrition: Annotated[NutritionService, Depends(get_nutrition_service)],
 ) -> DiscoveryService:
-    """Return a discovery service backed by the active adapter."""
+    """Return a discovery service backed by the active adapters."""
 
-    return DiscoveryService(client)
+    return DiscoveryService(client, nutrition)
