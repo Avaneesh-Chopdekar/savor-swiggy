@@ -40,7 +40,7 @@
     <div class="alert {% if client.is_mock %}alert-warning{% else %}alert-info{% endif %} text-sm">
       <i data-lucide="info" class="h-4 w-4"></i>
       {% if client.is_mock %}
-      <span>Mock responses only. No Swiggy account is contacted and no orders are placed.</span>
+      <span>Mock responses only. No Swiggy account is contacted; mock orders stay local and need explicit confirmation.</span>
       {% else %}
       <span>Live Swiggy mode is active. Order placement still requires explicit confirmation.</span>
       {% endif %}

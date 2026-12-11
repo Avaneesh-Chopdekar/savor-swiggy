@@ -34,6 +34,13 @@
         Plan
       </a>
       <a
+        href="/cart"
+        class="btn btn-ghost btn-sm {% if active == 'cart' %}btn-active{% endif %}"
+        {% if active == 'cart' %}aria-current="page"{% endif %}
+      >
+        Cart
+      </a>
+      <a
         href="/nutrition"
         class="btn btn-ghost btn-sm {% if active == 'nutrition' %}btn-active{% endif %}"
         {% if active == 'nutrition' %}aria-current="page"{% endif %}
@@ -62,6 +69,14 @@
         title="Day plan"
       >
         <i data-lucide="calendar-check" class="h-4 w-4"></i>
+      </a>
+      <a
+        href="/cart"
+        class="btn btn-ghost btn-circle btn-sm md:hidden"
+        aria-label="Mock cart"
+        title="Mock cart"
+      >
+        <i data-lucide="shopping-cart" class="h-4 w-4"></i>
       </a>
       <a
         href="/nutrition"

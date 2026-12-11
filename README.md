@@ -9,12 +9,15 @@ being built as a modular monolith with thin FastAPI routes, service-layer
 business logic, repository-backed persistence, and interchangeable Swiggy
 adapters.
 
-> **Prototype status:** Phase 4 (decision engine) is complete. The app browses a
+> **Prototype status:** Phase 5 (safe ordering) is complete. The app browses a
 > local mock Swiggy catalog with address, diet, budget, and sort filters, shows a
 > provenance-labelled nutrition estimate on every menu item, and turns the
-> catalog into a transparent budget- and goal-aware day plan. It does not contact
-> Swiggy or place real orders. Verified, IFCT-derived, and estimated figures are
-> always distinguished, and decision scores are labelled as heuristics.
+> catalog into a transparent budget- and goal-aware day plan. Items can be added
+> to a mock cart and ordered only after reviewing the cart and ticking an
+> explicit confirmation; placement is idempotent, so retries return the same
+> mock order. It does not contact Swiggy or place real orders. Verified,
+> IFCT-derived, and estimated figures are always distinguished, and decision
+> scores are labelled as heuristics.
 
 ## Stack
 
@@ -43,8 +46,11 @@ What works today:
   the mock catalog.
 - `/decide` — ranked plates and a multi-restaurant day plan based on budget,
   calorie, and protein goals.
-- `/restaurants/{id}` — menu with per-item budget fit and provenance-labelled
-  nutrition estimates.
+- `/restaurants/{id}` — menu with per-item budget fit, provenance-labelled
+  nutrition estimates, and add-to-cart controls.
+- `/cart` — mock cart review: quantities, totals, estimated cart nutrition, and
+  the explicit confirmation gate.
+- `/orders/{id}` — mock order confirmation and tracking timeline.
 - `/nutrition` — how estimates, confidence ranges, and provenance labels work.
 - `/healthz` — JSON health snapshot.
 
@@ -117,10 +123,10 @@ tests/            # unit, contract, and integration tests
   confidence ranges, and provenance badges.
 - **Phase 4 — Decision engine (done):** budget- and goal-aware plate scores plus
   a multi-restaurant day plan with visible scoring math.
-- **Phase 5 — Cart and safe ordering (next):** mock cart, confirmation gate,
-  idempotency; no real orders.
-- **Phase 6 — Live Swiggy:** OAuth 2.1 + PKCE and MCP tools, gated behind an
-  explicit configuration switch.
+- **Phase 5 — Cart and safe ordering (done):** mock cart, explicit confirmation
+  gate, and idempotent placement; no real orders.
+- **Phase 6 — Live Swiggy (next):** OAuth 2.1 + PKCE and MCP tools, gated behind
+  an explicit configuration switch.
 
 ## Nutrition data
 
@@ -159,9 +165,36 @@ showing total calories, protein, and spend against daily targets.
 Scores are a product heuristic built on estimated nutrition. They are not
 medical or dietary advice, and the plan is a suggestion rather than an order.
 
+## Safe ordering
+
+Phase 5 adds a mock cart and a confirmation-gated placement flow on top of the
+existing `SwiggyClient` contract (`get_cart`, `update_food_cart`,
+`flush_cart`, `place_food_order`, `track_order`):
+
+1. Add items from a menu (`Add to cart`) or from a decision pick. The cart
+   holds items from one restaurant only — clear it before switching.
+2. Review quantities, bill details, estimated cart nutrition, and the delivery
+   address on `/cart`. Exceeding the saved meal budget shows a warning, not a
+   block; the mock adapter still enforces Swiggy's ₹1,000 cart cap.
+3. Confirm explicitly: the confirmation box must be ticked, and the submit
+   carries a server-issued idempotency key plus a fingerprint of the exact
+   cart that was reviewed. If the cart changed after review, placement is
+   rejected and the cart must be reviewed again.
+4. Placement is idempotent — re-submitting the same reviewed cart (double
+   click, retry, back-button resubmit) returns the same mock order instead of
+   creating a duplicate. The order lands on a tracking page at
+   `/orders/{id}`.
+
+Checkout previews and placed orders are remembered process-locally by
+`OrderingService`, matching the in-memory mock adapter, so restarting the app
+clears the mock cart, previews, and orders. A live adapter would persist them
+server-side behind the same protocol. These are local mock confirmations only:
+no Swiggy account is contacted, nothing is charged, and no food is delivered.
+
 ## Safety and data notes
 
-- Savor does not place orders without an explicit confirmation step.
+- Savor places mock orders only after an explicit confirmation step, and
+  placement is idempotent for a reviewed cart.
 - Live Swiggy integration is not enabled in this phase.
 - Mock data is clearly labelled in the UI.
 - Nutrition values are estimates unless they carry a verified source badge; the

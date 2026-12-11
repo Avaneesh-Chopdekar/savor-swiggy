@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Cart · Savor{% endblock %}
+
+{% block content %}
+<section
+  class="relative overflow-hidden rounded-[2rem] border border-base-300 bg-base-200/60 px-6 py-9 sm:px-10"
+>
+  <div
+    class="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/15 blur-3xl"
+  ></div>
+  <div class="relative max-w-3xl">
+    <span
+      class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary"
+    >
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-success"></span>
+      Phase 5 · Safe ordering
+    </span>
+    <h1 class="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Review, then confirm.</h1>
+    <p class="mt-4 text-sm leading-6 text-base-content/65 sm:text-base">
+      Nothing is ordered from a menu tap. Check the items, quantities, totals, and delivery address
+      here — a mock order is placed only after you tick the confirmation box.
+    </p>
+  </div>
+</section>
+
+{% if error %}
+<div role="alert" class="alert alert-error mt-6 text-sm">
+  <i data-lucide="triangle-alert" class="h-4 w-4 shrink-0"></i>
+  <span>{{ error }}</span>
+</div>
+{% endif %}
+
+{% set cart = cart_view.cart %}
+{% if cart.is_empty %}
+<section
+  class="mt-6 rounded-2xl border border-dashed border-base-300 bg-base-200/40 px-6 py-12 text-center"
+>
+  <span
+    class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-base-100 text-base-content/50"
+  >
+    <i data-lucide="shopping-cart" class="h-6 w-6"></i>
+  </span>
+  <h2 class="mt-4 text-xl font-bold tracking-tight">Your cart is empty.</h2>
+  <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-base-content/60">
+    Add a plate from a restaurant menu or from your day plan, then come back here to review it
+    before anything is confirmed.
+  </p>
+  <div class="mt-5 flex flex-wrap justify-center gap-2">
+    <a href="/discover" class="btn btn-primary btn-sm gap-2">
+      <i data-lucide="utensils" class="h-4 w-4"></i>
+      Browse restaurants
+    </a>
+    <a href="/decide" class="btn btn-ghost btn-sm gap-2">
+      <i data-lucide="calendar-check" class="h-4 w-4"></i>
+      Open day plan
+    </a>
+  </div>
+</section>
+{% else %}
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="space-y-6">
+    <section class="rounded-2xl border border-base-300 bg-base-100 p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Ordering from
+          </p>
+          <h2 class="mt-1 text-xl font-bold tracking-tight">{{ cart.restaurant_name }}</h2>
+          <p class="mt-1 flex items-start gap-1.5 text-xs text-base-content/55">
+            <i data-lucide="map-pin" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+            <span>
+              Deliver to {{ cart_view.address.label }} · {{ cart_view.address.display_line }}
+            </span>
+          </p>
+        </div>
+        <span class="badge badge-warning badge-sm gap-1.5 font-semibold">
+          <i data-lucide="flask-conical" class="h-3 w-3"></i>
+          Mock cart
+        </span>
+      </div>
+
+      <form method="post" action="/cart/update" class="mt-5">
+        <input type="hidden" name="restaurant_id" value="{{ cart.restaurant_id }}" />
+        <ul class="divide-y divide-base-200">
+          {% for line_view in cart_view.lines %}
+          <li class="flex flex-wrap items-center gap-3 py-3">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold">{{ line_view.name }}</p>
+              <p class="mt-0.5 text-xs text-base-content/50">
+                {{ line_view.unit_price_paise | rupees }} each
+                {% if line_view.nutrition %}
+                · {{ line_view.nutrition.facts.calories_kcal | round | int }} kcal ·
+                {{ "%.1f" | format(line_view.nutrition.facts.protein_g) }} g protein per serving
+                {% endif %}
+              </p>
+              {% if line_view.nutrition %}
+              {% set assessment = line_view.nutrition %}
+              <span class="mt-1 inline-block">
+                {% include "components/nutrition_badge.html" %}
+              </span>
+              {% endif %}
+            </div>
+            <input type="hidden" name="menu_item_id" value="{{ line_view.line_menu_item_id }}" />
+            <label class="flex items-center gap-2">
+              <span class="sr-only">Quantity for {{ line_view.name }}</span>
+              <input
+                type="number"
+                name="quantity"
+                min="0"
+                max="20"
+                step="1"
+                value="{{ line_view.quantity }}"
+                class="input input-bordered input-sm w-20 text-center"
+              />
+            </label>
+            <p class="w-24 text-right text-sm font-bold">
+              {{ line_view.line_total_paise | rupees }}
+            </p>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-[11px] leading-5 text-base-content/40">
+            Set a quantity to 0 to remove a line.
+          </p>
+          <button type="submit" class="btn btn-outline btn-sm gap-2">
+            <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+            Update quantities
+          </button>
+        </div>
+      </form>
+
+      <form method="post" action="/cart/clear" class="mt-3 border-t border-base-200 pt-4">
+        <button type="submit" class="btn btn-ghost btn-sm text-error gap-2">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+          Clear cart
+        </button>
+      </form>
+    </section>
+
+    <section class="rounded-2xl border border-base-300 bg-base-100 p-5">
+      <div class="flex items-center gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/10 text-secondary">
+          <i data-lucide="flask-conical" class="h-4 w-4"></i>
+        </span>
+        <div>
+          <h2 class="text-base font-bold tracking-tight">Estimated nutrition for this cart</h2>
+          <p class="text-xs text-base-content/50">
+            Scaled from per-item estimates. Still an estimate — never a verified value.
+          </p>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl bg-base-200/50 p-3 text-center">
+          <p class="text-base font-bold">
+            {{ cart_view.total_nutrition.calories_kcal | round | int }}
+            <span class="text-[10px] uppercase text-base-content/45">kcal</span>
+          </p>
+          <p class="text-[11px] text-base-content/45">Calories</p>
+        </div>
+        <div class="rounded-xl bg-base-200/50 p-3 text-center">
+          <p class="text-base font-bold">
+            {{ "%.1f" | format(cart_view.total_nutrition.protein_g) }}
+            <span class="text-[10px] uppercase text-base-content/45">g</span>
+          </p>
+          <p class="text-[11px] text-base-content/45">Protein</p>
+        </div>
+        <div class="rounded-xl bg-base-200/50 p-3 text-center">
+          <p class="text-base font-bold">
+            {{ "%.1f" | format(cart_view.total_nutrition.carbs_g) }}
+            <span class="text-[10px] uppercase text-base-content/45">g</span>
+          </p>
+          <p class="text-[11px] text-base-content/45">Carbs</p>
+        </div>
+        <div class="rounded-xl bg-base-200/50 p-3 text-center">
+          <p class="text-base font-bold">
+            {{ "%.1f" | format(cart_view.total_nutrition.fat_g) }}
+            <span class="text-[10px] uppercase text-base-content/45">g</span>
+          </p>
+          <p class="text-[11px] text-base-content/45">Fat</p>
+        </div>
+      </div>
+      <p class="mt-3 text-[11px] leading-5 text-base-content/40">
+        Per-line provenance badges above say whether each figure is IFCT-derived or estimated.
+        <a href="/nutrition" class="link link-hover font-medium text-primary">How estimates work.</a>
+      </p>
+    </section>
+  </div>
+
+  <aside class="space-y-4">
+    <section class="rounded-2xl border border-base-300 bg-base-100 p-5">
+      <h2 class="text-base font-bold tracking-tight">Bill details</h2>
+      <dl class="mt-4 space-y-2 text-sm">
+        <div class="flex items-center justify-between">
+          <dt class="text-base-content/55">Items ({{ cart_view.item_count }})</dt>
+          <dd class="font-semibold">{{ cart.item_total_paise | rupees }}</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-base-content/55">Delivery</dt>
+          <dd class="font-semibold">
+            {% if cart.delivery_fee_paise == 0 %}Free{% else %}{{ cart.delivery_fee_paise | rupees }}{% endif %}
+          </dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-base-content/55">Taxes</dt>
+          <dd class="font-semibold">{{ cart.taxes_paise | rupees }}</dd>
+        </div>
+        <div
+          class="flex items-center justify-between border-t border-base-200 pt-3 text-base font-bold"
+        >
+          <dt>To pay (mock)</dt>
+          <dd>{{ cart.total_paise | rupees }}</dd>
+        </div>
+      </dl>
+      {% if not cart_view.within_meal_budget %}
+      <p class="mt-3 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-5 text-base-content/65">
+        This is {{ cart_view.over_budget_paise | rupees }} over your saved
+        {{ cart_view.meal_budget_paise | rupees }} meal budget. That is a warning, not a block —
+        the confirmation below still decides.
+      </p>
+      {% endif %}
+      <p class="mt-3 text-[11px] leading-5 text-base-content/40">
+        Mock adapter enforces Swiggy's ₹1,000 cart cap. Payment is shown as cash on delivery for
+        the mock only — nothing will be charged.
+      </p>
+    </section>
+
+    {% if preview %}
+    <section class="rounded-2xl border border-primary/30 bg-primary/5 p-5">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-check" class="h-4 w-4 text-primary"></i>
+        <h2 class="text-base font-bold tracking-tight">Confirm mock order</h2>
+      </div>
+      <p class="mt-2 text-xs leading-5 text-base-content/60">
+        This confirmation is tied to the exact cart above. If quantities change, review again —
+        double-clicks and retries return the same mock order instead of placing a second one.
+      </p>
+      <form method="post" action="/cart/place" class="mt-4 space-y-3">
+        <input type="hidden" name="cart_id" value="{{ preview.cart_id }}" />
+        <input type="hidden" name="fingerprint" value="{{ preview.fingerprint }}" />
+        <input type="hidden" name="idempotency_key" value="{{ preview.idempotency_key }}" />
+        <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-base-300 bg-base-100 p-3">
+          <input
+            type="checkbox"
+            name="confirm"
+            value="yes"
+            required
+            class="checkbox checkbox-primary checkbox-sm mt-0.5"
+          />
+          <span class="text-xs leading-5 text-base-content/70">
+            I understand this places a <strong>mock order only</strong>. No real Swiggy order,
+            payment, or delivery will happen. Total:
+            <strong>{{ cart.total_paise | rupees }}</strong> from
+            <strong>{{ cart.restaurant_name }}</strong>.
+          </span>
+        </label>
+        <button type="submit" class="btn btn-primary w-full gap-2">
+          <i data-lucide="shield-check" class="h-4 w-4"></i>
+          Place mock order
+        </button>
+      </form>
+      <form method="get" action="/restaurants/{{ cart.restaurant_id }}">
+        <button type="submit" class="btn btn-ghost btn-sm mt-2 w-full">Back to menu</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+
+<p class="mt-6 flex items-start gap-2 text-[11px] leading-5 text-base-content/40">
+  <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+  <span>
+    Cart and orders live in the local mock adapter for this prototype. Restarting the app clears
+    the mock cart, previews, and placed orders.
+  </span>
+</p>
+{% endblock %}

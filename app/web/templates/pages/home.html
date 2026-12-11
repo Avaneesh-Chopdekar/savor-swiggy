@@ -19,7 +19,7 @@
       class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary"
     >
       <span class="inline-block h-1.5 w-1.5 rounded-full bg-success"></span>
-      Phase 4 · Decision engine
+      Phase 5 · Safe ordering online
     </span>
     <h1 class="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
       Good food. <span class="text-primary">Right budget.</span>
@@ -29,8 +29,9 @@
     <p class="mt-5 max-w-2xl text-base leading-7 text-base-content/70 sm:text-lg">
       Savor is a meal discovery companion for people who care about what they spend and what
       they eat. Browse mock Swiggy restaurants by budget, diet, and delivery speed, read honest
-      provenance-labelled nutrition estimates, and let the decision engine turn the catalog into
-      a goal-aware day plan.
+      provenance-labelled nutrition estimates, let the decision engine turn the catalog into a
+      goal-aware day plan, then review a mock cart and confirm explicitly — retries return the
+      same mock order instead of duplicating it.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href="/decide" class="btn btn-primary gap-2">
@@ -101,8 +102,8 @@
       </span>
       <h2 class="card-title text-base">No surprise orders</h2>
       <p class="text-sm leading-6 text-base-content/65">
-        Order placement is explicit, idempotent, and gated behind a confirmation step. This build
-        never contacts Swiggy or places an order.
+        Mock orders need a reviewed cart, an explicit confirmation tick, and an idempotency key —
+        so a double-click never becomes two orders. This build never contacts real Swiggy.
       </p>
     </div>
   </article>

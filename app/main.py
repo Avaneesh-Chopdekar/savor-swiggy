@@ -16,11 +16,13 @@ from fastapi.templating import Jinja2Templates
 
 from app import __version__
 from app.adapters.swiggy import build_swiggy_client
-from app.api.routes import decision, discovery, health, pages, partials
+from app.api.dependencies import get_nutrition_service
+from app.api.routes import decision, discovery, health, ordering, pages, partials
 from app.config import Settings, get_settings
 from app.core.formatting import format_rupees
 from app.core.logging import configure_logging
 from app.db.session import create_db
+from app.services.ordering import OrderingService
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +61,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.sessionmaker = session_factory
         try:
             app.state.swiggy_client = build_swiggy_client(settings)
+            app.state.ordering_service = OrderingService(
+                app.state.swiggy_client,
+                get_nutrition_service(),
+            )
             logger.info(
                 "Savor started env=%s swiggy=%s db=%s",
                 settings.app_env,
@@ -85,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(pages.router)
     app.include_router(discovery.router)
     app.include_router(decision.router)
+    app.include_router(ordering.router)
     app.include_router(partials.router)
     app.include_router(health.router)
 

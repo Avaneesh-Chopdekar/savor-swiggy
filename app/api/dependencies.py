@@ -16,6 +16,7 @@ from app.repositories.preferences import PreferencesRepository
 from app.services.decision import DecisionService
 from app.services.discovery import DiscoveryService
 from app.services.nutrition import NutritionService
+from app.services.ordering import OrderingService
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -78,3 +79,14 @@ def get_decision_service(
     """Return a decision service backed by the active adapters."""
 
     return DecisionService(client, nutrition)
+
+
+def get_ordering_service(request: Request) -> OrderingService:
+    """Return the process-wide ordering service.
+
+    Checkout previews and placed orders are remembered on this instance so a
+    confirmation issued on one request can be honoured (idempotently) on the
+    next, within the same app process.
+    """
+
+    return cast(OrderingService, request.app.state.ordering_service)

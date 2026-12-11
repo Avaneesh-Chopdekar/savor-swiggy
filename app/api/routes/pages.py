@@ -41,13 +41,13 @@ ROADMAP = (
     {
         "phase": "05",
         "title": "Safe ordering",
-        "status": "next",
-        "detail": "Mock cart, explicit confirmation, and idempotent placement.",
+        "status": "done",
+        "detail": "Mock cart, explicit confirmation gate, and idempotent placement.",
     },
     {
         "phase": "06",
         "title": "Live Swiggy",
-        "status": "later",
+        "status": "next",
         "detail": "OAuth 2.1 + PKCE and MCP tools behind a configuration switch.",
     },
 )
