@@ -1,0 +1,44 @@
+<article
+  class="flex gap-4 rounded-2xl border border-base-300 bg-base-100 p-4 {% if not view.item.available %}opacity-60{% endif %}"
+>
+  <span class="mt-1 shrink-0" title="{{ 'Vegetarian' if view.item.veg else 'Non-vegetarian' }}">
+    <span
+      class="grid h-4 w-4 place-items-center rounded-[3px] border-2 {% if view.item.veg %}border-success{% else %}border-error{% endif %}"
+      aria-hidden="true"
+    >
+      <span
+        class="h-1.5 w-1.5 rounded-full {% if view.item.veg %}bg-success{% else %}bg-error{% endif %}"
+      ></span>
+    </span>
+    <span class="sr-only">{{ "Vegetarian" if view.item.veg else "Non-vegetarian" }}</span>
+  </span>
+
+  <div class="min-w-0 flex-1">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 class="font-semibold leading-tight">{{ view.item.name }}</h3>
+        {% if view.item.description %}
+        <p class="mt-1 text-sm leading-5 text-base-content/55">{{ view.item.description }}</p>
+        {% endif %}
+      </div>
+      <p class="shrink-0 text-sm font-bold">{{ view.item.price_paise | rupees }}</p>
+    </div>
+
+    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+      {% for tag in view.item.tags %}
+      <span class="badge badge-ghost badge-xs">{{ tag }}</span>
+      {% endfor %}
+      {% if view.fits_budget %}
+      <span class="badge badge-success badge-xs gap-1">
+        <i data-lucide="check" class="h-2.5 w-2.5"></i>
+        Within budget
+      </span>
+      {% else %}
+      <span class="badge badge-outline badge-xs">Over budget</span>
+      {% endif %}
+      {% if not view.item.available %}
+      <span class="badge badge-warning badge-xs">Unavailable</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,55 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-base-content/45">
+      Results for {{ result.address.label }}
+    </p>
+    <h2 class="mt-1 text-xl font-bold tracking-tight">
+      {{ result.cards | length }}
+      restaurant{% if result.cards | length != 1 %}s{% endif %}
+      {% if result.query %}matching “{{ result.query }}”{% endif %}
+    </h2>
+    <p class="mt-1 text-sm text-base-content/55">
+      {{ result.address.display_line }}
+      {% if result.filtered_out_count > 0 %}
+      · {{ result.filtered_out_count }} hidden by budget
+      {% endif %}
+    </p>
+  </div>
+  {% if result.query or result.veg_only or result.max_cost_for_one_paise is not none %}
+  <a href="/discover" class="btn btn-ghost btn-xs gap-1.5">
+    <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+    Clear filters
+  </a>
+  {% endif %}
+</div>
+
+{% if result.cards %}
+<div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  {% for card in result.cards %}
+    {% include "components/restaurant_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="mt-5 rounded-2xl border border-dashed border-base-300 bg-base-200/40 px-6 py-12 text-center">
+  <span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-base-100 text-base-content/50">
+    <i data-lucide="search-x" class="h-6 w-6"></i>
+  </span>
+  <h3 class="mt-4 text-lg font-bold tracking-tight">No restaurants match yet.</h3>
+  <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-base-content/60">
+    {% if result.max_cost_for_one_paise is not none or result.veg_only %}
+    Try widening the budget or switching the diet filter. The mock catalog is intentionally small.
+    {% else %}
+    Try a different search term or delivery address. The mock catalog is intentionally small.
+    {% endif %}
+  </p>
+  <a href="/discover" class="btn btn-outline btn-sm mt-5 gap-2">
+    <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+    Reset discovery
+  </a>
+</div>
+{% endif %}
+
+<p class="mt-5 flex items-center gap-1.5 text-[11px] text-base-content/40">
+  <i data-lucide="info" class="h-3.5 w-3.5"></i>
+  Cost estimates assume half of the listed cost-for-two. Prices and availability are mock data.
+</p>

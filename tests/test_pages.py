@@ -10,7 +10,7 @@ def test_home_renders_the_foundation_shell(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert "Savor" in response.text
-    assert "Phase 1 · Foundation online" in response.text
+    assert "Phase 2 · Discovery online" in response.text
     assert "Mock data" in response.text
     assert "Good food." in response.text
 

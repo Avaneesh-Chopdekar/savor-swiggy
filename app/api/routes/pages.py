@@ -17,13 +17,13 @@ ROADMAP = (
     {
         "phase": "02",
         "title": "Mock discovery",
-        "status": "next",
-        "detail": "Address picker, restaurant search, menus, and filters.",
+        "status": "done",
+        "detail": "Address picker, restaurant search, menus, and budget-aware filters.",
     },
     {
         "phase": "03",
         "title": "Nutrition",
-        "status": "planned",
+        "status": "next",
         "detail": "IFCT-backed values, estimator, and provenance badges.",
     },
     {

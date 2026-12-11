@@ -9,10 +9,10 @@ being built as a modular monolith with thin FastAPI routes, service-layer
 business logic, repository-backed persistence, and interchangeable Swiggy
 adapters.
 
-> **Prototype status:** Phase 1 (foundation) is complete. The app currently
-> uses **mock Swiggy data** and does not contact Swiggy or place real orders.
-> Nutrition values will always be labelled as verified, database-backed, or
-> estimated.
+> **Prototype status:** Phase 2 (mock discovery) is complete. The app browses
+> a local mock Swiggy catalog with address, diet, budget, and sort filters. It
+> does not contact Swiggy or place real orders. Nutrition values will always be
+> labelled as verified, database-backed, or estimated.
 
 ## Stack
 
@@ -34,6 +34,16 @@ make dev
 
 Open <http://localhost:8000>. The health endpoint is at
 <http://localhost:8000/healthz>.
+
+What works today:
+
+- `/discover` — address picker, search, diet/budget filters, and sorting over
+  the mock catalog.
+- `/restaurants/{id}` — menu with per-item budget fit.
+- `/healthz` — JSON health snapshot.
+
+The address selection is remembered in a local cookie; the meal budget and diet
+defaults come from the seeded user preferences.
 
 If you prefer to run the steps individually:
 
@@ -81,7 +91,8 @@ app/
   core/           # logging, security, cross-cutting helpers
   db/             # SQLAlchemy base, sessions, models
   domain/         # shared enums and domain types
-  services/       # business logic (added in later phases)
+  repositories/   # database access behind small classes
+  services/       # business logic (discovery, nutrition, ordering)
   web/            # Jinja templates and static assets
 migrations/       # Alembic migrations
 scripts/          # asset and developer utilities
@@ -90,10 +101,12 @@ tests/            # unit, contract, and integration tests
 
 ## Roadmap
 
-- **Phase 1 — Foundation:** app shell, config, database, migrations, mock
-  adapter contract, asset pipeline, tests.
-- **Phase 2 — Mock discovery:** restaurant and menu browsing.
-- **Phase 3 — Nutrition:** IFCT-backed values, estimator, provenance badges.
+- **Phase 1 — Foundation (done):** app shell, config, database, migrations,
+  mock adapter contract, asset pipeline, tests.
+- **Phase 2 — Mock discovery (done):** address picker, restaurant search,
+  filters, budget fit, and restaurant menus.
+- **Phase 3 — Nutrition (next):** IFCT-backed values, estimator, provenance
+  badges.
 - **Phase 4 — Decision engine:** budget and nutrition-aware ranking and plans.
 - **Phase 5 — Cart and safe ordering:** mock cart, confirmation gate,
   idempotency; no real orders.

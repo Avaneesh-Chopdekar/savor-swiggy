@@ -16,8 +16,9 @@ from fastapi.templating import Jinja2Templates
 
 from app import __version__
 from app.adapters.swiggy import build_swiggy_client
-from app.api.routes import health, pages, partials
+from app.api.routes import discovery, health, pages, partials
 from app.config import Settings, get_settings
+from app.core.formatting import format_rupees
 from app.core.logging import configure_logging
 from app.db.session import create_db
 
@@ -26,13 +27,6 @@ logger = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).resolve().parent / "web"
 TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
-
-
-def _format_rupees(paise: int | None) -> str:
-    if paise is None:
-        return "—"
-    rupees = paise / 100
-    return f"₹{rupees:,.0f}" if paise % 100 == 0 else f"₹{rupees:,.2f}"
 
 
 def _template_context(request: Request) -> dict[str, Any]:
@@ -56,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         directory=str(TEMPLATES_DIR),
         context_processors=[_template_context],
     )
-    templates.env.filters["rupees"] = _format_rupees
+    templates.env.filters["rupees"] = format_rupees
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -89,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     app.include_router(pages.router)
+    app.include_router(discovery.router)
     app.include_router(partials.router)
     app.include_router(health.router)
 

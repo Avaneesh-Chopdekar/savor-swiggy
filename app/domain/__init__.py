@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
+
+DEFAULT_MEAL_BUDGET_PAISE = 30_000
 
 
 class DietType(StrEnum):
@@ -29,3 +32,15 @@ class SwiggyMode(StrEnum):
 
     MOCK = "mock"
     LIVE = "live"
+
+
+@dataclass(frozen=True, slots=True)
+class ViewerPreferences:
+    """The subset of user preferences the discovery UI needs."""
+
+    meal_budget_paise: int = DEFAULT_MEAL_BUDGET_PAISE
+    diet_type: DietType = DietType.ANY
+
+    @property
+    def prefers_vegetarian(self) -> bool:
+        return self.diet_type in {DietType.VEGETARIAN, DietType.VEGAN}
