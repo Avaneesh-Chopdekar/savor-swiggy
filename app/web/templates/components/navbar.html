@@ -1,0 +1,61 @@
+<header
+  class="sticky top-0 z-40 border-b border-base-300/70 bg-base-100/85 backdrop-blur"
+>
+  <div class="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <a href="/" class="group flex min-w-0 items-center gap-3" aria-label="Savor home">
+      <span
+        class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-content shadow-sm transition-transform group-hover:-rotate-3"
+      >
+        <i data-lucide="leaf" class="h-5 w-5"></i>
+      </span>
+      <span class="min-w-0">
+        <span class="block truncate text-lg font-bold leading-tight tracking-tight">Savor</span>
+        <span
+          class="hidden truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-base-content/45 sm:block"
+        >
+          Eat well. Spend smart.
+        </span>
+      </span>
+    </a>
+
+    <nav class="ml-auto hidden items-center gap-1 md:flex" aria-label="Primary">
+      <a href="/" class="btn btn-ghost btn-sm">Overview</a>
+      <a href="/#system-status" class="btn btn-ghost btn-sm">System</a>
+      <a href="/#roadmap" class="btn btn-ghost btn-sm">Roadmap</a>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1.5 md:ml-2">
+      {% if swiggy_mode == "mock" %}
+      <span
+        class="badge badge-warning badge-sm gap-1.5 font-semibold"
+        title="Swiggy responses are mocked locally"
+      >
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-warning-content"></span>
+        Mock data
+      </span>
+      {% endif %}
+      <a
+        href="/healthz"
+        class="btn btn-ghost btn-circle btn-sm"
+        aria-label="View health status"
+        title="Health status"
+      >
+        <i data-lucide="activity" class="h-4 w-4"></i>
+      </a>
+      <button
+        type="button"
+        class="btn btn-ghost btn-circle btn-sm"
+        aria-label="Toggle color theme"
+        title="Toggle theme"
+        @click="toggle()"
+      >
+        <span x-show="theme === 'light'">
+          <i data-lucide="sun" class="h-4 w-4"></i>
+        </span>
+        <span x-show="theme === 'dark'" x-cloak>
+          <i data-lucide="moon" class="h-4 w-4"></i>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>

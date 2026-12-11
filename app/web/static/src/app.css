@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@source "../../templates/**/*.html";
+@source "../../../**/*.py";
+
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+}
+
+@layer utilities {
+  .bg-grid {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in oklab, var(--color-base-content) 10%, transparent) 1px,
+      transparent 0
+    );
+    background-size: 24px 24px;
+  }
+}

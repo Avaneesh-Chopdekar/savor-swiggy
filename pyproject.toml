@@ -1,0 +1,58 @@
+[project]
+name = "savor"
+version = "0.1.0"
+description = "Budget- and nutrition-aware meal discovery, built on Swiggy MCP."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic==1.20.1",
+    "aiosqlite==0.22.1",
+    "fastapi==0.167.0",
+    "httpx==0.29.0",
+    "itsdangerous==2.2.0",
+    "jinja2==3.1.6",
+    "mcp==2.3.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "python-multipart==0.0.34",
+    "sqlalchemy[asyncio]==2.1.10",
+    "uvicorn[standard]==0.56.0",
+]
+
+[project.optional-dependencies]
+# Turso/libsql support is intentionally opt-in. The native libsql wheel is not
+# available for Python 3.14, and the 3.13 build is only exercised when needed.
+turso = [
+    "libsql==0.1.11",
+    "sqlalchemy-libsql==0.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# FastAPI deliberately uses function calls as dependency defaults.
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
