@@ -35,13 +35,13 @@ ROADMAP = (
     {
         "phase": "04",
         "title": "Decision engine",
-        "status": "next",
-        "detail": "Budget and nutrition-aware ranking and meal plans.",
+        "status": "done",
+        "detail": "Budget- and goal-aware plate scores plus a multi-restaurant day plan.",
     },
     {
         "phase": "05",
         "title": "Safe ordering",
-        "status": "planned",
+        "status": "next",
         "detail": "Mock cart, explicit confirmation, and idempotent placement.",
     },
     {

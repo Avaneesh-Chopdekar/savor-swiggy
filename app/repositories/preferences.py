@@ -34,4 +34,6 @@ class PreferencesRepository:
         return ViewerPreferences(
             meal_budget_paise=preference.meal_budget_paise,
             diet_type=diet_type,
+            daily_calorie_target=preference.daily_calorie_target,
+            protein_target_g=preference.protein_target_g,
         )

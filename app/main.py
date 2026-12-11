@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import __version__
 from app.adapters.swiggy import build_swiggy_client
-from app.api.routes import discovery, health, pages, partials
+from app.api.routes import decision, discovery, health, pages, partials
 from app.config import Settings, get_settings
 from app.core.formatting import format_rupees
 from app.core.logging import configure_logging
@@ -84,6 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(pages.router)
     app.include_router(discovery.router)
+    app.include_router(decision.router)
     app.include_router(partials.router)
     app.include_router(health.router)
 

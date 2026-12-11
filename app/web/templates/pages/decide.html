@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Day plan · Savor{% endblock %}
+
+{% block content %}
+<section
+  class="relative overflow-hidden rounded-[2rem] border border-base-300 bg-base-200/60 px-6 py-9 sm:px-10"
+>
+  <div
+    class="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/15 blur-3xl"
+  ></div>
+  <div
+    class="pointer-events-none absolute -bottom-32 -left-16 h-64 w-64 rounded-full bg-secondary/15 blur-3xl"
+  ></div>
+  <div class="relative flex flex-wrap items-end justify-between gap-6">
+    <div class="max-w-2xl">
+      <span
+        class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary"
+      >
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-success"></span>
+        Phase 4 · Decision engine
+      </span>
+      <h1 class="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
+        A plan, not a pile of options.
+      </h1>
+      <p class="mt-4 text-sm leading-6 text-base-content/65 sm:text-base">
+        Savor scores every eligible plate against your meal budget, calorie target, and protein
+        goal, then assembles a small day plan. Every rank shows its math.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-base-300/80 bg-base-100/75 px-4 py-3 backdrop-blur">
+      <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-base-content/45">
+        Plate score
+      </p>
+      <p class="mt-1 text-sm font-semibold">Budget 35 · Protein 35</p>
+      <p class="text-sm font-semibold">Calories 25 · Rating 5</p>
+    </div>
+  </div>
+</section>
+
+<form
+  method="get"
+  action="/decide"
+  class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5"
+>
+  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+    <label class="block xl:col-span-2">
+      <span class="label-text text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
+        Deliver to
+      </span>
+      <select name="address" class="select select-bordered mt-1 w-full">
+        {% for option in result.addresses %}
+        <option value="{{ option.id }}" {% if option.id == result.address.id %}selected{% endif %}>
+          {{ option.label }} · {{ option.line1 }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="label-text text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
+        Daily calories
+      </span>
+      <input
+        type="number"
+        name="calories"
+        min="800"
+        max="5000"
+        step="50"
+        value="{{ result.daily_calorie_target }}"
+        class="input input-bordered mt-1 w-full"
+      />
+    </label>
+
+    <label class="block">
+      <span class="label-text text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
+        Daily protein (g)
+      </span>
+      <input
+        type="number"
+        name="protein"
+        min="20"
+        max="300"
+        step="5"
+        value="{{ result.daily_protein_target }}"
+        class="input input-bordered mt-1 w-full"
+      />
+    </label>
+
+    <label class="block">
+      <span class="label-text text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
+        Meal budget (₹)
+      </span>
+      <input
+        type="number"
+        name="budget"
+        min="10"
+        max="5000"
+        step="10"
+        value="{{ selected_budget_rupees }}"
+        class="input input-bordered mt-1 w-full"
+      />
+    </label>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/40">
+        Presets
+      </span>
+      {% for preset in presets %}
+      <a
+        href="/decide?calories={{ preset.calories }}&protein={{ preset.protein }}&budget={{ selected_budget_rupees }}"
+        class="btn btn-xs {% if result.daily_calorie_target == preset.calories and result.daily_protein_target == preset.protein %}btn-primary{% else %}btn-ghost{% endif %}"
+      >
+        {{ preset.label }}
+      </a>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm gap-2">
+      <i data-lucide="sparkles" class="h-4 w-4"></i>
+      Recalculate plan
+    </button>
+  </div>
+</form>
+
+<section class="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Your targets">
+  <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+    <div class="flex items-center gap-2 text-base-content/50">
+      <i data-lucide="flame" class="h-4 w-4 text-primary"></i>
+      <span class="text-[11px] font-semibold uppercase tracking-[0.16em]">Calories</span>
+    </div>
+    <p class="mt-2 text-2xl font-bold tracking-tight">
+      {{ result.daily_calorie_target }}
+      <span class="text-xs font-medium text-base-content/45">kcal / day</span>
+    </p>
+    <p class="mt-1 text-xs text-base-content/50">
+      {{ result.goal.calories_kcal }} kcal per-meal target
+    </p>
+  </div>
+  <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+    <div class="flex items-center gap-2 text-base-content/50">
+      <i data-lucide="beef" class="h-4 w-4 text-secondary"></i>
+      <span class="text-[11px] font-semibold uppercase tracking-[0.16em]">Protein</span>
+    </div>
+    <p class="mt-2 text-2xl font-bold tracking-tight">
+      {{ result.daily_protein_target }}
+      <span class="text-xs font-medium text-base-content/45">g / day</span>
+    </p>
+    <p class="mt-1 text-xs text-base-content/50">
+      {{ result.goal.protein_g }} g per meal target
+    </p>
+  </div>
+  <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+    <div class="flex items-center gap-2 text-base-content/50">
+      <i data-lucide="wallet" class="h-4 w-4 text-accent"></i>
+      <span class="text-[11px] font-semibold uppercase tracking-[0.16em]">Budget</span>
+    </div>
+    <p class="mt-2 text-2xl font-bold tracking-tight">
+      {{ result.meal_budget_paise | rupees }}
+      <span class="text-xs font-medium text-base-content/45">/ meal</span>
+    </p>
+    <p class="mt-1 text-xs text-base-content/50">
+      {{ result.plan.daily_budget_paise | rupees }} across three meals
+    </p>
+  </div>
+</section>
+
+{% if result.plan.is_empty %}
+<section class="mt-6 rounded-2xl border border-dashed border-base-300 bg-base-200/40 px-6 py-12 text-center">
+  <span
+    class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-base-100 text-base-content/50"
+  >
+    <i data-lucide="search-x" class="h-6 w-6"></i>
+  </span>
+  <h2 class="mt-4 text-xl font-bold tracking-tight">No plate fits this brief.</h2>
+  <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-base-content/60">
+    {% if result.over_budget_items %}
+    {{ result.over_budget_items }} items were over your
+    {{ result.meal_budget_paise | rupees }} meal budget.
+    {% endif %}
+    {% if result.light_items %}
+    {{ result.light_items }} were drinks or too light to count as a meal.
+    {% endif %}
+    Try raising the budget, changing the address, or switching the diet preference.
+  </p>
+  <div class="mt-5 flex flex-wrap justify-center gap-2">
+    <a href="/decide?budget=500" class="btn btn-primary btn-sm gap-2">
+      <i data-lucide="wallet" class="h-4 w-4"></i>
+      Try a ₹500 budget
+    </a>
+    <a href="/discover" class="btn btn-ghost btn-sm gap-2">
+      Browse restaurants
+      <i data-lucide="arrow-right" class="h-4 w-4"></i>
+    </a>
+  </div>
+</section>
+{% else %}
+<section class="mt-8">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Day plan</p>
+      <h2 class="mt-1 text-2xl font-bold tracking-tight">
+        {{ result.plan.meals | length }}-meal plan for {{ result.address.label }}
+      </h2>
+      <p class="mt-1 text-sm text-base-content/55">
+        One strong plate per restaurant, ranked by your goals. Estimates, not prescriptions.
+      </p>
+    </div>
+    <a href="/nutrition" class="btn btn-ghost btn-sm gap-1.5">
+      How nutrition is estimated
+      <i data-lucide="flask-conical" class="h-3.5 w-3.5"></i>
+    </a>
+  </div>
+
+  <div class="mt-4 grid gap-4 rounded-2xl border border-base-300 bg-base-100 p-5 sm:grid-cols-3">
+    <div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-base-content/45">
+          Calories
+        </span>
+        <span class="text-xs text-base-content/55">
+          {{ result.plan.total_calories_kcal | round | int }} / {{ result.daily_calorie_target }}
+        </span>
+      </div>
+      <progress
+        class="progress progress-primary mt-2 w-full"
+        value="{{ result.plan.calorie_progress_pct }}"
+        max="100"
+      ></progress>
+      <p class="mt-1 text-[11px] text-base-content/40">
+        {{ result.plan.calorie_progress_pct }}% of your daily target
+      </p>
+    </div>
+    <div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-base-content/45">
+          Protein
+        </span>
+        <span class="text-xs text-base-content/55">
+          {{ "%.1f" | format(result.plan.total_protein_g) }} / {{ result.daily_protein_target }} g
+        </span>
+      </div>
+      <progress
+        class="progress progress-secondary mt-2 w-full"
+        value="{{ result.plan.protein_progress_pct }}"
+        max="100"
+      ></progress>
+      <p class="mt-1 text-[11px] text-base-content/40">
+        {{ result.plan.protein_progress_pct }}% of your daily target
+      </p>
+    </div>
+    <div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-base-content/45">
+          Spend
+        </span>
+        <span class="text-xs text-base-content/55">
+          {{ result.plan.total_price_paise | rupees }} /
+          {{ result.plan.daily_budget_paise | rupees }}
+        </span>
+      </div>
+      <progress
+        class="progress progress-accent mt-2 w-full"
+        value="{{ result.plan.budget_progress_pct }}"
+        max="100"
+      ></progress>
+      <p class="mt-1 text-[11px] text-base-content/40">
+        {{ result.plan.budget_progress_pct }}% of your three-meal budget
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    {% for meal in result.plan.meals %}
+      {% with pick = meal.pick, slot = "Meal " ~ meal.number %}
+        {% include "components/decision_pick.html" %}
+      {% endwith %}
+    {% endfor %}
+  </div>
+
+  {% set used = result.plan.meals | length %}
+  {% set alternates = result.picks[used:] %}
+  {% if alternates %}
+  <div class="mt-8">
+    <h3 class="text-lg font-bold tracking-tight">Other strong options</h3>
+    <p class="mt-1 text-sm text-base-content/55">
+      These restaurants also cleared the budget and meal-size bar but missed the top three.
+    </p>
+    <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {% for pick in alternates %}
+        {% with slot = "" %}
+          {% include "components/decision_pick.html" %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="mt-8 rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
+  <div class="flex items-center gap-3">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+      <i data-lucide="scale" class="h-5 w-5"></i>
+    </span>
+    <div>
+      <h2 class="text-lg font-bold tracking-tight">How a plate is scored</h2>
+      <p class="mt-0.5 text-sm text-base-content/55">
+        Fixed weights keep the ranking predictable and inspectable.
+      </p>
+    </div>
+  </div>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-xl border border-base-200 bg-base-200/40 p-3">
+      <p class="text-xs font-bold text-primary">35% · Budget</p>
+      <p class="mt-1 text-xs leading-5 text-base-content/55">
+        Cheaper plates earn more, and plates over budget are never considered.
+      </p>
+    </div>
+    <div class="rounded-xl border border-base-200 bg-base-200/40 p-3">
+      <p class="text-xs font-bold text-secondary">35% · Protein</p>
+      <p class="mt-1 text-xs leading-5 text-base-content/55">
+        Coverage of the per-meal protein goal, capped once the goal is met.
+      </p>
+    </div>
+    <div class="rounded-xl border border-base-200 bg-base-200/40 p-3">
+      <p class="text-xs font-bold text-accent">25% · Calories</p>
+      <p class="mt-1 text-xs leading-5 text-base-content/55">
+        Closeness to the per-meal calorie goal, so tiny snacks do not win.
+      </p>
+    </div>
+    <div class="rounded-xl border border-base-200 bg-base-200/40 p-3">
+      <p class="text-xs font-bold text-base-content/70">5% · Rating</p>
+      <p class="mt-1 text-xs leading-5 text-base-content/55">
+        A small quality tie-breaker; mock ratings only.
+      </p>
+    </div>
+  </div>
+  <p class="mt-4 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs leading-5 text-base-content/65">
+    <span class="font-semibold">Read this first.</span> Scores are a product heuristic built on
+    estimated nutrition, not medical or dietary advice. The mock catalog has no verified nutrition
+    values, and the plan is a suggestion rather than an order.
+  </p>
+</section>
+
+<p class="mt-6 flex items-start gap-2 text-[11px] leading-5 text-base-content/40">
+  <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+  <span>
+    {{ result.considered_items }} menu items were evaluated from mock data.
+    {% if result.restaurants_without_pick %}
+    {{ result.restaurants_without_pick }} restaurant{% if result.restaurants_without_pick != 1 %}s{% endif %}
+    had no plate within budget.
+    {% endif %}
+    Open any plate's score breakdown to see how its budget, protein, calorie, and rating points add
+    up.
+  </span>
+</p>
+{% endblock %}

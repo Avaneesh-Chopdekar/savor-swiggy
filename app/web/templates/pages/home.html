@@ -15,9 +15,11 @@
   <div class="bg-grid pointer-events-none absolute inset-0 opacity-40"></div>
 
   <div class="relative max-w-3xl">
-    <span class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary">
+    <span
+      class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary"
+    >
       <span class="inline-block h-1.5 w-1.5 rounded-full bg-success"></span>
-      Phase 3 · Nutrition online
+      Phase 4 · Decision engine
     </span>
     <h1 class="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
       Good food. <span class="text-primary">Right budget.</span>
@@ -26,17 +28,18 @@
     </h1>
     <p class="mt-5 max-w-2xl text-base leading-7 text-base-content/70 sm:text-lg">
       Savor is a meal discovery companion for people who care about what they spend and what
-      they eat. Browse mock Swiggy restaurants by budget, diet, and delivery speed — then read
-      honest, provenance-labelled nutrition estimates on every menu item.
+      they eat. Browse mock Swiggy restaurants by budget, diet, and delivery speed, read honest
+      provenance-labelled nutrition estimates, and let the decision engine turn the catalog into
+      a goal-aware day plan.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <a href="/discover" class="btn btn-primary gap-2">
+      <a href="/decide" class="btn btn-primary gap-2">
+        Plan my day
+        <i data-lucide="calendar-check" class="h-4 w-4"></i>
+      </a>
+      <a href="/discover" class="btn btn-ghost gap-2">
         Discover meals
         <i data-lucide="utensils" class="h-4 w-4"></i>
-      </a>
-      <a href="/nutrition" class="btn btn-ghost gap-2">
-        How nutrition works
-        <i data-lucide="flask-conical" class="h-4 w-4"></i>
       </a>
     </div>
   </div>
@@ -44,10 +47,10 @@
   <div class="relative mt-10 grid gap-3 sm:grid-cols-3">
     <div class="rounded-2xl border border-base-300/80 bg-base-100/75 p-4 backdrop-blur">
       <p class="text-xs font-semibold uppercase tracking-[0.18em] text-base-content/45">
-        Cart guardrail
+        Decision engine
       </p>
-      <p class="mt-2 text-2xl font-bold tracking-tight">₹1,000</p>
-      <p class="mt-1 text-xs text-base-content/55">Documented Swiggy Food cart cap</p>
+      <p class="mt-2 text-2xl font-bold tracking-tight">Budget + goals</p>
+      <p class="mt-1 text-xs text-base-content/55">Plates scored on four visible signals</p>
     </div>
     <div class="rounded-2xl border border-base-300/80 bg-base-100/75 p-4 backdrop-blur">
       <p class="text-xs font-semibold uppercase tracking-[0.18em] text-base-content/45">
@@ -70,12 +73,12 @@
   <article class="card border border-base-300 bg-base-100 shadow-sm">
     <div class="card-body gap-3 p-6">
       <span class="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
-        <i data-lucide="wallet" class="h-5 w-5"></i>
+        <i data-lucide="target" class="h-5 w-5"></i>
       </span>
-      <h2 class="card-title text-base">Budget guard</h2>
+      <h2 class="card-title text-base">Budget + goal fit</h2>
       <p class="text-sm leading-6 text-base-content/65">
-        Meal plans are checked against your per-meal budget and Swiggy's cart cap before they
-        reach checkout.
+        Every plate is scored against your meal budget, calorie target, and protein goal. The
+        weighting is visible, so the plan never hides why it picked a dish.
       </p>
     </div>
   </article>
@@ -86,8 +89,8 @@
       </span>
       <h2 class="card-title text-base">Nutrition honesty</h2>
       <p class="text-sm leading-6 text-base-content/65">
-        Every calorie and macro figure carries provenance: verified dataset, database, or a
-        clearly marked estimate with a range.
+        Every calorie and macro figure carries provenance: verified, IFCT-derived, or a clearly
+        marked estimate with a range.
       </p>
     </div>
   </article>
@@ -136,8 +139,8 @@
     <p class="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Roadmap</p>
     <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Built in small, honest steps</h2>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-base-content/60">
-      Each phase adds one coherent capability. Discovery, nutrition, and ordering are separate
-      so the product stays testable at every step.
+      Each phase adds one coherent capability. Discovery, nutrition, planning, and ordering are
+      separate so the product stays testable at every step.
     </p>
   </div>
 

@@ -1,0 +1,74 @@
+<article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body gap-3 p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        {% if slot %}
+        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">{{ slot }}</p>
+        {% else %}
+        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-base-content/40">
+          Best at this restaurant
+        </p>
+        {% endif %}
+        <a
+          href="/restaurants/{{ pick.restaurant.id }}"
+          class="mt-1 block truncate text-base font-bold tracking-tight hover:text-primary"
+        >
+          {{ pick.restaurant.name }}
+        </a>
+        <p class="mt-0.5 truncate text-xs text-base-content/55">{{ pick.item.name }}</p>
+      </div>
+      <span
+        class="badge badge-primary badge-lg shrink-0 font-bold"
+        title="Weighted decision score out of 100"
+      >
+        {{ pick.score }}<span class="text-[9px] font-medium opacity-70">/100</span>
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="badge badge-ghost badge-sm">{{ pick.price_paise | rupees }}</span>
+      <span class="badge badge-ghost badge-sm">{{ pick.calories_kcal | round | int }} kcal</span>
+      <span class="badge badge-ghost badge-sm">
+        {{ "%.1f" | format(pick.protein_g) }} g protein
+      </span>
+      {% set assessment = pick.nutrition %}
+      {% include "components/nutrition_badge.html" %}
+    </div>
+
+    <ul class="space-y-1 text-xs leading-5 text-base-content/60">
+      {% for reason in pick.reasons %}
+      <li class="flex gap-1.5">
+        <span class="mt-0.5 text-success">•</span>
+        <span>{{ reason }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <details class="rounded-xl border border-base-200 bg-base-200/40 px-3 py-2 text-[11px]">
+      <summary
+        class="cursor-pointer list-none font-medium text-base-content/55 hover:text-primary"
+      >
+        Score breakdown
+      </summary>
+      <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+        {% for part in pick.breakdown %}
+        <div class="flex items-center justify-between gap-2">
+          <dt class="text-base-content/50">{{ part.label }}</dt>
+          <dd class="font-semibold text-base-content/75">+{{ part.points }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+      <p class="mt-2 leading-4 text-base-content/40">
+        Weighted heuristic built on estimated nutrition, not a medical score.
+      </p>
+    </details>
+
+    <a
+      href="/restaurants/{{ pick.restaurant.id }}"
+      class="btn btn-ghost btn-sm mt-auto justify-between"
+    >
+      Open menu
+      <i data-lucide="arrow-right" class="h-4 w-4"></i>
+    </a>
+  </div>
+</article>

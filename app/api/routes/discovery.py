@@ -97,7 +97,7 @@ def _render(
     return templates.TemplateResponse(request, template_name, context)
 
 
-def _remember_address(
+def remember_address(
     request: Request,
     response: Response,
     address_id: str,
@@ -155,7 +155,7 @@ async def discover_page(
 
     result = await _discover(request, filters, viewer, service)
     response = _render(request, "pages/discover.html", _page_context(result, viewer))
-    _remember_address(request, response, result.address.id)
+    remember_address(request, response, result.address.id)
     return response
 
 
@@ -174,7 +174,7 @@ async def discover_results(
         "partials/restaurant_results.html",
         {"result": result},
     )
-    _remember_address(request, response, result.address.id)
+    remember_address(request, response, result.address.id)
     return response
 
 

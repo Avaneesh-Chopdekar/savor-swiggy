@@ -10,9 +10,10 @@ def test_home_renders_the_foundation_shell(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert "Savor" in response.text
-    assert "Phase 3 · Nutrition online" in response.text
+    assert "Phase 4 · Decision engine" in response.text
     assert "Mock data" in response.text
     assert "Good food." in response.text
+    assert "Plan my day" in response.text
 
 
 def test_nutrition_method_page_explains_provenance(client: TestClient) -> None:

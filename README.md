@@ -9,11 +9,12 @@ being built as a modular monolith with thin FastAPI routes, service-layer
 business logic, repository-backed persistence, and interchangeable Swiggy
 adapters.
 
-> **Prototype status:** Phase 3 (nutrition estimates) is complete. The app
-> browses a local mock Swiggy catalog with address, diet, budget, and sort
-> filters, and every menu item shows a provenance-labelled nutrition estimate.
-> It does not contact Swiggy or place real orders. Verified, IFCT-derived, and
-> estimated figures are always distinguished.
+> **Prototype status:** Phase 4 (decision engine) is complete. The app browses a
+> local mock Swiggy catalog with address, diet, budget, and sort filters, shows a
+> provenance-labelled nutrition estimate on every menu item, and turns the
+> catalog into a transparent budget- and goal-aware day plan. It does not contact
+> Swiggy or place real orders. Verified, IFCT-derived, and estimated figures are
+> always distinguished, and decision scores are labelled as heuristics.
 
 ## Stack
 
@@ -40,13 +41,17 @@ What works today:
 
 - `/discover` — address picker, search, diet/budget filters, and sorting over
   the mock catalog.
+- `/decide` — ranked plates and a multi-restaurant day plan based on budget,
+  calorie, and protein goals.
 - `/restaurants/{id}` — menu with per-item budget fit and provenance-labelled
   nutrition estimates.
 - `/nutrition` — how estimates, confidence ranges, and provenance labels work.
 - `/healthz` — JSON health snapshot.
 
-The address selection is remembered in a local cookie; the meal budget and diet
-defaults come from the seeded user preferences.
+The address selection is remembered in a local cookie; the meal budget, diet,
+and nutrition goals default to the seeded user preferences. The day planner lets
+you try different goals and budgets for the current request without changing the
+saved profile.
 
 If you prefer to run the steps individually:
 
@@ -110,9 +115,9 @@ tests/            # unit, contract, and integration tests
   filters, budget fit, and restaurant menus.
 - **Phase 3 — Nutrition (done):** recipe-based estimates, heuristic fallbacks,
   confidence ranges, and provenance badges.
-- **Phase 4 — Decision engine (next):** budget and nutrition-aware ranking and
-  plans.
-- **Phase 5 — Cart and safe ordering:** mock cart, confirmation gate,
+- **Phase 4 — Decision engine (done):** budget- and goal-aware plate scores plus
+  a multi-restaurant day plan with visible scoring math.
+- **Phase 5 — Cart and safe ordering (next):** mock cart, confirmation gate,
   idempotency; no real orders.
 - **Phase 6 — Live Swiggy:** OAuth 2.1 + PKCE and MCP tools, gated behind an
   explicit configuration switch.
@@ -134,6 +139,26 @@ it without touching the service or templates.
 The bundled table is **not** the complete or licensed IFCT database, and dish
 values are not lab-verified. The `/nutrition` page explains this in-app.
 
+## Decision engine
+
+`DecisionService` keeps the ranking intentionally simple and inspectable. Each
+eligible plate is scored out of 100 with fixed weights:
+
+| Signal | Weight | What it measures |
+| --- | --- | --- |
+| Budget | 35% | How far under the per-meal budget the item lands; over-budget items are excluded. |
+| Protein | 35% | Coverage of the per-meal protein goal, capped at 100%. |
+| Calories | 25% | Closeness to the per-meal calorie goal. |
+| Rating | 5% | A small restaurant-quality tie-breaker. |
+
+The engine ignores drinks, desserts, unavailable items, and portions below
+200 kcal so a coffee does not win "best plate". It keeps the highest-scoring
+plate at each restaurant, then builds a three-meal plan from the top picks while
+showing total calories, protein, and spend against daily targets.
+
+Scores are a product heuristic built on estimated nutrition. They are not
+medical or dietary advice, and the plan is a suggestion rather than an order.
+
 ## Safety and data notes
 
 - Savor does not place orders without an explicit confirmation step.
@@ -141,4 +166,5 @@ values are not lab-verified. The `/nutrition` page explains this in-app.
 - Mock data is clearly labelled in the UI.
 - Nutrition values are estimates unless they carry a verified source badge; the
   current mock catalog has no verified values.
+- Decision scores are heuristics over those estimates, not medical advice.
 - Swiggy credentials, if added later, stay server-side and are never committed.

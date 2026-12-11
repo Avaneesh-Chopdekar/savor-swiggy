@@ -12,8 +12,8 @@ from typing import Literal
 
 from app.adapters.swiggy.base import SwiggyClient
 from app.adapters.swiggy.dto import Address, MenuItem, RestaurantSummary
-from app.adapters.swiggy.errors import SwiggyNotFoundError
 from app.domain import DEFAULT_MEAL_BUDGET_PAISE, NutritionAssessment, NutritionProvenance
+from app.services.addressing import load_addresses, pick_address
 from app.services.nutrition import NutritionService, NutritionSourceInfo
 
 SortOrder = Literal["rating", "fastest", "cheapest"]
@@ -97,26 +97,6 @@ class DiscoveryService:
         self._client = client
         self._nutrition = nutrition
 
-    async def _load_addresses(self) -> list[Address]:
-        addresses = await self._client.get_addresses()
-        if not addresses:
-            raise SwiggyNotFoundError("No delivery addresses are configured")
-        return addresses
-
-    @staticmethod
-    def _pick_address(
-        addresses: list[Address],
-        requested_id: str | None,
-    ) -> Address:
-        if requested_id:
-            for address in addresses:
-                if address.id == requested_id:
-                    return address
-        for address in addresses:
-            if address.is_default:
-                return address
-        return addresses[0]
-
     async def discover(
         self,
         *,
@@ -129,8 +109,8 @@ class DiscoveryService:
     ) -> DiscoveryResult:
         """Search a delivery address and annotate results with budget fit."""
 
-        addresses = await self._load_addresses()
-        address = self._pick_address(addresses, address_id)
+        addresses = await load_addresses(self._client)
+        address = pick_address(addresses, address_id)
         restaurants = await self._client.search_restaurants(
             address.id,
             query or None,

@@ -10,9 +10,11 @@
     class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/15 blur-3xl"
   ></div>
   <div class="relative">
-    <span class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary">
+    <span
+      class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary"
+    >
       <span class="inline-block h-1.5 w-1.5 rounded-full bg-success"></span>
-      Phase 3 · Discovery + nutrition
+      Phase 4 · Discovery + plans
     </span>
     <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-2xl">
@@ -21,13 +23,19 @@
           Browse mock Swiggy restaurants near
           <span class="font-semibold text-base-content">{{ result.address.label }}</span>, then
           filter by diet, per-person budget, and delivery speed. Open a menu to see provenance-
-          labelled nutrition estimates for every item.
+          labelled nutrition estimates, or hand the shortlist to the day planner.
         </p>
       </div>
-      <span class="badge badge-lg badge-outline gap-2 border-base-300 bg-base-100/70">
-        <i data-lucide="wallet" class="h-4 w-4 text-primary"></i>
-        Meal budget {{ viewer.meal_budget_paise | rupees }}
-      </span>
+      <div class="flex flex-col items-start gap-2 sm:items-end">
+        <span class="badge badge-lg badge-outline gap-2 border-base-300 bg-base-100/70">
+          <i data-lucide="wallet" class="h-4 w-4 text-primary"></i>
+          Meal budget {{ viewer.meal_budget_paise | rupees }}
+        </span>
+        <a href="/decide" class="btn btn-primary btn-sm gap-1.5">
+          <i data-lucide="calendar-check" class="h-4 w-4"></i>
+          Plan my day
+        </a>
+      </div>
     </div>
   </div>
 </section>

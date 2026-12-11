@@ -13,6 +13,7 @@ from app.adapters.nutrition import LocalIfctSource, NutritionDataSource
 from app.adapters.swiggy.base import SwiggyClient
 from app.domain import ViewerPreferences
 from app.repositories.preferences import PreferencesRepository
+from app.services.decision import DecisionService
 from app.services.discovery import DiscoveryService
 from app.services.nutrition import NutritionService
 
@@ -68,3 +69,12 @@ def get_discovery_service(
     """Return a discovery service backed by the active adapters."""
 
     return DiscoveryService(client, nutrition)
+
+
+def get_decision_service(
+    client: Annotated[SwiggyClient, Depends(get_swiggy_client)],
+    nutrition: Annotated[NutritionService, Depends(get_nutrition_service)],
+) -> DecisionService:
+    """Return a decision service backed by the active adapters."""
+
+    return DecisionService(client, nutrition)

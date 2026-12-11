@@ -27,6 +27,13 @@
         Discover
       </a>
       <a
+        href="/decide"
+        class="btn btn-ghost btn-sm {% if active == 'decide' %}btn-active{% endif %}"
+        {% if active == 'decide' %}aria-current="page"{% endif %}
+      >
+        Plan
+      </a>
+      <a
         href="/nutrition"
         class="btn btn-ghost btn-sm {% if active == 'nutrition' %}btn-active{% endif %}"
         {% if active == 'nutrition' %}aria-current="page"{% endif %}
@@ -47,6 +54,14 @@
       <a href="/discover" class="btn btn-primary btn-sm gap-1.5 md:hidden">
         <i data-lucide="utensils" class="h-3.5 w-3.5"></i>
         Discover
+      </a>
+      <a
+        href="/decide"
+        class="btn btn-ghost btn-circle btn-sm md:hidden"
+        aria-label="Day plan"
+        title="Day plan"
+      >
+        <i data-lucide="calendar-check" class="h-4 w-4"></i>
       </a>
       <a
         href="/nutrition"
