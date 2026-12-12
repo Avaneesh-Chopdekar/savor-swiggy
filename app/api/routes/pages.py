@@ -47,8 +47,9 @@ ROADMAP = (
     {
         "phase": "06",
         "title": "Live Swiggy",
-        "status": "next",
-        "detail": "OAuth 2.1 + PKCE and MCP tools behind a configuration switch.",
+        "status": "in progress",
+        "detail": "OAuth 2.1 + PKCE and MCP tools behind a configuration switch. "
+        "Stage A0 payload mapping is done; staging access is pending.",
     },
 )
 

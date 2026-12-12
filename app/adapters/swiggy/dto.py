@@ -19,10 +19,13 @@ class Address(SwiggyDTO):
     label: str
     line1: str
     line2: str | None = None
-    city: str
-    pincode: str
-    latitude: float
-    longitude: float
+    # Live Swiggy addresses carry no city/pincode/coordinates (only a free-text
+    # line), so these are optional rather than fabricated. Mock fixtures still
+    # populate them for display.
+    city: str = ""
+    pincode: str = ""
+    latitude: float | None = None
+    longitude: float | None = None
     is_default: bool = False
 
     @computed_field

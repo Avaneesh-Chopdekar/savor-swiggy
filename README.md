@@ -9,7 +9,9 @@ being built as a modular monolith with thin FastAPI routes, service-layer
 business logic, repository-backed persistence, and interchangeable Swiggy
 adapters.
 
-> **Prototype status:** Phase 5 (safe ordering) is complete. The app browses a
+> **Prototype status:** Phase 6 is in progress (Stage A0 payload mapping done;
+> live wiring pending Swiggy staging access). Phase 5 (safe ordering) is
+> complete. The app browses a
 > local mock Swiggy catalog with address, diet, budget, and sort filters, shows a
 > provenance-labelled nutrition estimate on every menu item, and turns the
 > catalog into a transparent budget- and goal-aware day plan. Items can be added
@@ -125,8 +127,9 @@ tests/            # unit, contract, and integration tests
   a multi-restaurant day plan with visible scoring math.
 - **Phase 5 — Cart and safe ordering (done):** mock cart, explicit confirmation
   gate, and idempotent placement; no real orders.
-- **Phase 6 — Live Swiggy (next):** OAuth 2.1 + PKCE and MCP tools, gated behind
-  an explicit configuration switch.
+- **Phase 6 — Live Swiggy (in progress):** OAuth 2.1 + PKCE and MCP tools, gated
+  behind an explicit configuration switch. Stage A0 (pure payload mapping) is
+  done; transport, auth, and staging verification come next.
 
 ## Nutrition data
 
@@ -190,6 +193,26 @@ Checkout previews and placed orders are remembered process-locally by
 clears the mock cart, previews, and orders. A live adapter would persist them
 server-side behind the same protocol. These are local mock confirmations only:
 no Swiggy account is contacted, nothing is charged, and no food is delivered.
+
+## Live Swiggy (Phase 6, in progress)
+
+Swiggy MCP uses OAuth 2.1 with PKCE and Dynamic Client Registration — there is
+no pre-issued `client_secret` to obtain; the user signs in to their own Swiggy
+account in the browser (phone + OTP) and the resulting tokens are stored
+server-side only. Staging access requires Swiggy to allowlist the exact
+redirect URI (`http://localhost:8000/auth/swiggy/callback` for local dev) via
+the Builders Club application.
+
+Delivered so far:
+
+- **Stage A0 (done):** `app/adapters/swiggy/live_mapping.py` — pure parsers
+  from live `get_addresses` / `search_restaurants` / `get_restaurant_menu`
+  payloads to Savor DTOs, fixture-tested. Documented assumptions to re-verify
+  on the first staging call include integer menu prices being paise and
+  `costForTwo` arriving as a display string. `Address` coordinates/pincode are
+  now optional because live addresses don't carry them.
+- Live mode still fail-fasts in the adapter factory; no transport or auth code
+  exists yet, and the app defaults to mock mode.
 
 ## Safety and data notes
 
