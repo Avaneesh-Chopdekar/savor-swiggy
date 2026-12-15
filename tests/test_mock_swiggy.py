@@ -97,6 +97,34 @@ async def test_order_placement_is_idempotent(swiggy: MockSwiggyClient) -> None:
     assert len(tracking.steps) == 4
 
 
+async def test_cart_aggregated_quantity_cap(swiggy: MockSwiggyClient) -> None:
+    with pytest.raises(SwiggyValidationError, match="Max 20"):
+        await swiggy.update_food_cart(
+            "rest_dosa_junction",
+            [
+                CartItemInput(menu_item_id="item_filter_coffee", quantity=10),
+                CartItemInput(menu_item_id="item_filter_coffee", quantity=11),
+            ],
+        )
+
+
+async def test_idempotency_key_reuse_for_a_different_cart_is_rejected(
+    swiggy: MockSwiggyClient,
+) -> None:
+    first_cart = await swiggy.update_food_cart(
+        "rest_dosa_junction",
+        [CartItemInput(menu_item_id="item_masala_dosa", quantity=1)],
+    )
+    await swiggy.place_food_order(first_cart.id, "checkout-attempt-x")
+
+    second_cart = await swiggy.update_food_cart(
+        "rest_pocket_pulao",
+        [CartItemInput(menu_item_id="item_rajma_chawal", quantity=1)],
+    )
+    with pytest.raises(SwiggyValidationError, match="different cart"):
+        await swiggy.place_food_order(second_cart.id, "checkout-attempt-x")
+
+
 async def test_stale_cart_cannot_be_ordered(swiggy: MockSwiggyClient) -> None:
     cart = await swiggy.update_food_cart(
         "rest_pocket_pulao",

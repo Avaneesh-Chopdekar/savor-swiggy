@@ -123,6 +123,26 @@ async def test_menu_annotates_items_against_budget(
     assert all(view.nutrition.is_ifct_based for view in views)
 
 
+async def test_unavailable_items_do_not_count_as_fitting_budget() -> None:
+    from app.adapters.swiggy import fixtures
+
+    menu = fixtures.MENUS["rest_dosa_junction"].model_copy(deep=True)
+    menu.sections[0].items[0] = menu.sections[0].items[0].model_copy(update={"available": False})
+
+    class _StubClient:
+        async def get_restaurant_menu(self, restaurant_id: str):  # noqa: ARG002
+            return menu
+
+    stub_service = DiscoveryService(
+        _StubClient(),  # type: ignore[arg-type]
+        NutritionService(LocalIfctSource()),
+    )
+    view = await stub_service.get_menu("rest_dosa_junction", meal_budget_paise=30_000)
+
+    assert view.item_count == 4
+    assert view.fits_budget_count == 3
+
+
 async def test_unknown_menu_raises_not_found(service: DiscoveryService) -> None:
     with pytest.raises(SwiggyNotFoundError):
         await service.get_menu("rest_missing")

@@ -9,7 +9,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse
 
 from app.adapters.swiggy.errors import SwiggyNotFoundError
-from app.api.dependencies import get_discovery_service, get_viewer_preferences
+from app.api.dependencies import (
+    csrf_token_for_request,
+    get_discovery_service,
+    get_viewer_preferences,
+)
 from app.core.formatting import format_rupees
 from app.domain import ViewerPreferences
 from app.services.discovery import (
@@ -203,5 +207,6 @@ async def restaurant_menu(
             "active": "discover",
             "menu": menu,
             "viewer": viewer,
+            "csrf_token": csrf_token_for_request(request),
         },
     )

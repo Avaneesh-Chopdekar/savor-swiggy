@@ -96,6 +96,23 @@ async def test_update_quantities_removes_zero_lines_and_flushes_when_empty(
     assert (await client.get_cart()).is_empty
 
 
+async def test_update_quantities_rejects_items_not_in_the_cart(
+    service: OrderingService,
+    client: MockSwiggyClient,
+) -> None:
+    await service.add_item("rest_dosa_junction", "item_masala_dosa", 1)
+
+    with pytest.raises(StaleCheckoutError):
+        await service.update_quantities(
+            "rest_dosa_junction",
+            {"item_filter_coffee": 2},
+        )
+
+    cart = await client.get_cart()
+    assert [line.menu_item_id for line in cart.lines] == ["item_masala_dosa"]
+    assert cart.lines[0].quantity == 1
+
+
 async def test_clear_cart_empties_the_mock_cart(
     service: OrderingService,
     client: MockSwiggyClient,

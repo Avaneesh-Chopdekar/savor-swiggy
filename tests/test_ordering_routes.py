@@ -13,6 +13,10 @@ def _hidden_value(html: str, name: str) -> str:
     return match.group(1)
 
 
+def _csrf_token(client: TestClient, path: str = "/cart") -> str:
+    return _hidden_value(client.get(path).text, "csrf_token")
+
+
 def _add_item(
     client: TestClient,
     restaurant_id: str,
@@ -22,6 +26,7 @@ def _add_item(
     return client.post(
         "/cart/items",
         data={
+            "csrf_token": _csrf_token(client, f"/restaurants/{restaurant_id}"),
             "restaurant_id": restaurant_id,
             "menu_item_id": menu_item_id,
             "quantity": quantity,
@@ -34,6 +39,7 @@ def _preview_form(client: TestClient) -> dict[str, str]:
     cart_page = client.get("/cart")
     assert cart_page.status_code == 200
     return {
+        "csrf_token": _hidden_value(cart_page.text, "csrf_token"),
         "cart_id": _hidden_value(cart_page.text, "cart_id"),
         "fingerprint": _hidden_value(cart_page.text, "fingerprint"),
         "idempotency_key": _hidden_value(cart_page.text, "idempotency_key"),
@@ -55,6 +61,7 @@ def test_menu_page_has_add_to_cart_forms(client: TestClient) -> None:
     assert response.status_code == 200
     assert 'action="/cart/items"' in response.text
     assert 'name="menu_item_id" value="item_masala_dosa"' in response.text
+    assert 'name="csrf_token" value="' in response.text
     assert "Add to cart" in response.text
 
 
@@ -88,6 +95,7 @@ def test_update_quantities_and_clear_cart(client: TestClient) -> None:
     updated = client.post(
         "/cart/update",
         data={
+            "csrf_token": _csrf_token(client),
             "restaurant_id": "rest_dosa_junction",
             "menu_item_id": ["item_masala_dosa", "item_ghee_podi_dosa"],
             "quantity": ["3", "0"],
@@ -100,7 +108,11 @@ def test_update_quantities_and_clear_cart(client: TestClient) -> None:
     assert 'value="3"' in cart_page.text
     assert "Ghee Podi Dosa" not in cart_page.text
 
-    cleared = client.post("/cart/clear", follow_redirects=False)
+    cleared = client.post(
+        "/cart/clear",
+        data={"csrf_token": _csrf_token(client)},
+        follow_redirects=False,
+    )
     assert cleared.status_code == 303
     assert "Your cart is empty." in client.get("/cart").text
 
@@ -160,9 +172,12 @@ def test_place_rejects_a_cart_changed_after_review(client: TestClient) -> None:
     _add_item(client, "rest_dosa_junction", "item_masala_dosa")
     form = _preview_form(client) | {"confirm": "yes"}
 
+    # Token from the menu page: a /cart GET would mint a fresh preview and
+    # turn this scenario into the "stale preview" path instead.
     updated = client.post(
         "/cart/update",
         data={
+            "csrf_token": _csrf_token(client, "/restaurants/rest_dosa_junction"),
             "restaurant_id": "rest_dosa_junction",
             "menu_item_id": ["item_masala_dosa"],
             "quantity": ["3"],
@@ -184,6 +199,7 @@ def test_place_with_unknown_preview_is_rejected(client: TestClient) -> None:
     response = client.post(
         "/cart/place",
         data={
+            "csrf_token": _csrf_token(client),
             "cart_id": "mock-cart-001",
             "fingerprint": "0" * 64,
             "idempotency_key": "forged-key",
@@ -195,6 +211,22 @@ def test_place_with_unknown_preview_is_rejected(client: TestClient) -> None:
     assert response.status_code == 409
     assert "stale" in response.text
     assert "Masala Dosa" in client.get("/cart").text
+
+
+def test_add_item_with_wrong_csrf_token_is_rejected(client: TestClient) -> None:
+    response = client.post(
+        "/cart/items",
+        data={
+            "csrf_token": "forged-token",
+            "restaurant_id": "rest_dosa_junction",
+            "menu_item_id": "item_masala_dosa",
+            "quantity": 1,
+        },
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 403
+    assert "Your cart is empty." in client.get("/cart").text
 
 
 def test_unknown_order_uses_the_404_template(client: TestClient) -> None:

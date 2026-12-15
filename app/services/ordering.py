@@ -227,6 +227,11 @@ class OrderingService:
             raise CartConflictError(
                 "This cart belongs to a different restaurant. Review the cart again."
             )
+        current_ids = {line.menu_item_id for line in cart.lines}
+        if set(quantities) - current_ids:
+            raise StaleCheckoutError(
+                "Your cart changed since it was viewed. Review the cart again."
+            )
 
         cleaned: dict[str, int] = {}
         for menu_item_id, quantity in quantities.items():

@@ -10,6 +10,14 @@ const assets = [
   ["node_modules/lucide/dist/umd/lucide.min.js", "app/web/static/vendor/lucide.min.js"],
 ];
 
+// Self-hosted brand font (Manrope latin weights used by the UI).
+for (const weight of [400, 500, 600, 700, 800]) {
+  assets.push([
+    `node_modules/@fontsource/manrope/files/manrope-latin-${weight}-normal.woff2`,
+    `app/web/static/fonts/manrope-latin-${weight}-normal.woff2`,
+  ]);
+}
+
 for (const [source, destination] of assets) {
   const from = resolve(root, source);
   const to = resolve(root, destination);

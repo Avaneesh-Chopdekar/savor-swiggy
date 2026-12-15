@@ -67,10 +67,11 @@
       <form method="post" action="/cart/items" class="flex-1">
         <input type="hidden" name="restaurant_id" value="{{ pick.restaurant.id }}" />
         <input type="hidden" name="menu_item_id" value="{{ pick.item.id }}" />
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <input type="hidden" name="quantity" value="1" />
         <button
           type="submit"
-          class="btn btn-primary btn-sm w-full gap-2"
+          class="btn btn-primary btn-sm w-full gap-2 max-sm:min-h-11"
           title="Adds this plate to the mock cart; review and confirm there before any mock order"
         >
           <i data-lucide="shopping-cart" class="h-4 w-4"></i>

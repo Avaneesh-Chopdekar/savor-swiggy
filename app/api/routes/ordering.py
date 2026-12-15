@@ -15,7 +15,12 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.adapters.swiggy.errors import SwiggyNotFoundError, SwiggyValidationError
-from app.api.dependencies import get_ordering_service, get_viewer_preferences
+from app.api.dependencies import (
+    csrf_token_for_request,
+    get_ordering_service,
+    get_viewer_preferences,
+    require_csrf_token,
+)
 from app.api.routes.discovery import ADDRESS_COOKIE
 from app.domain import ViewerPreferences
 from app.services.ordering import (
@@ -67,6 +72,7 @@ async def _render_cart(
             "active": "cart",
             "cart_view": cart_view,
             "preview": preview,
+            "csrf_token": csrf_token_for_request(request),
             "error": error,
             "viewer": viewer,
         },
@@ -96,12 +102,14 @@ async def add_cart_item(
     request: Request,
     viewer: Annotated[ViewerPreferences, Depends(get_viewer_preferences)],
     service: Annotated[OrderingService, Depends(get_ordering_service)],
+    csrf_token: Annotated[str, Form(max_length=128)],
     restaurant_id: Annotated[str, Form(max_length=80)],
     menu_item_id: Annotated[str, Form(max_length=80)],
     quantity: Annotated[int, Form(ge=1, le=20)] = 1,
 ) -> Response:
     """Add one menu item to the cart, then review it on the cart page."""
 
+    require_csrf_token(request, csrf_token)
     try:
         await service.add_item(restaurant_id, menu_item_id, quantity)
     except SwiggyNotFoundError as exc:
@@ -122,12 +130,14 @@ async def update_cart(
     request: Request,
     viewer: Annotated[ViewerPreferences, Depends(get_viewer_preferences)],
     service: Annotated[OrderingService, Depends(get_ordering_service)],
+    csrf_token: Annotated[str, Form(max_length=128)],
     restaurant_id: Annotated[str, Form(max_length=80)],
     menu_item_id: Annotated[list[str], Form()],
     quantity: Annotated[list[int], Form()],
 ) -> Response:
     """Apply edited quantities; zero-quantity lines are removed."""
 
+    require_csrf_token(request, csrf_token)
     if len(menu_item_id) != len(quantity):
         return await _render_cart(
             request,
@@ -162,10 +172,13 @@ async def update_cart(
 
 @router.post("/cart/clear")
 async def clear_cart(
+    request: Request,
     service: Annotated[OrderingService, Depends(get_ordering_service)],
+    csrf_token: Annotated[str, Form(max_length=128)],
 ) -> RedirectResponse:
     """Empty the mock cart."""
 
+    require_csrf_token(request, csrf_token)
     await service.clear_cart()
     return RedirectResponse("/cart", status_code=303)
 
@@ -175,6 +188,7 @@ async def place_cart_order(
     request: Request,
     viewer: Annotated[ViewerPreferences, Depends(get_viewer_preferences)],
     service: Annotated[OrderingService, Depends(get_ordering_service)],
+    csrf_token: Annotated[str, Form(max_length=128)],
     cart_id: Annotated[str, Form(max_length=120)],
     fingerprint: Annotated[str, Form(max_length=128)],
     idempotency_key: Annotated[str, Form(max_length=128)],
@@ -182,6 +196,7 @@ async def place_cart_order(
 ) -> Response:
     """Place the mock order for a reviewed cart, gated by the confirmation box."""
 
+    require_csrf_token(request, csrf_token)
     confirmed = (confirm or "").strip().casefold() in CONFIRMED_VALUES
     try:
         order = await service.place_order(

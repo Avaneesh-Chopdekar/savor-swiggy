@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      # The container always listens on 8000; publish it as-is. (The PORT
+      # variable is for non-Docker servers/platforms that inject it.)
+      PORT: "8000"
+      # Prototype deployment: always mock until Swiggy MCP approval + the
+      # Phase 6 live adapter land (see DEPLOYMENT.md).
+      SAVOR_SWIGGY_MODE: "mock"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

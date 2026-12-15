@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Savor logo">
+  <rect width="64" height="64" rx="16" fill="#fc8019" />
+  <path
+    d="M44 22C41.5 16.5 37 14 30.5 14 24 14 19 17.8 19 23.2c0 9.8 25.5 6.2 25.5 16.8 0 5.4-5.2 8.6-13 8.6-6.2 0-10.8-2.4-12.5-6.6"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M42 17c2.8-4.6 7.4-6.8 12.4-6.2-.8 5-3.7 8.4-8.4 9.4-1.8-.8-3.2-1.9-4-3.2Z"
+    fill="#ffffff"
+  />
+</svg>

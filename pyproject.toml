@@ -15,7 +15,11 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "python-multipart==0.0.34",
-    "sqlalchemy[asyncio]==2.1.10",
+    # Pinned to the latest 2.0.x: sqlalchemy-libsql 0.2.0's async dialect shim
+    # does not provide the adapted async cursor modern SQLAlchemy requires
+    # (verified against live engines), so Turso uses its sync dialect bridged
+    # at the session layer (see app/db/session.py). 0.2.0 is its latest release.
+    "sqlalchemy[asyncio]==2.0.59",
     "uvicorn[standard]==0.56.0",
 ]
 

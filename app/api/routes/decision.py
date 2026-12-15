@@ -7,7 +7,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse
 
-from app.api.dependencies import get_decision_service, get_viewer_preferences
+from app.api.dependencies import (
+    csrf_token_for_request,
+    get_decision_service,
+    get_viewer_preferences,
+)
 from app.api.routes.discovery import ADDRESS_COOKIE, remember_address
 from app.domain import MealGoal, ViewerPreferences
 from app.services.decision import DecisionService
@@ -56,6 +60,7 @@ async def decide_page(
             "result": result,
             "viewer": viewer,
             "presets": GOAL_PRESETS,
+            "csrf_token": csrf_token_for_request(request),
             "selected_budget_rupees": round(result.meal_budget_paise / 100),
         },
     )

@@ -174,7 +174,7 @@ class DiscoveryService:
                 else:
                     estimated_count += 1
                 item_count += 1
-                fits_budget_count += int(fits_budget)
+                fits_budget_count += int(fits_budget and item.available)
                 item_views.append(
                     MenuItemView(
                         item=item,

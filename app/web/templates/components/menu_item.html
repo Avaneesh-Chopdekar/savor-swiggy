@@ -28,13 +28,15 @@
       {% for tag in view.item.tags %}
       <span class="badge badge-ghost badge-xs">{{ tag }}</span>
       {% endfor %}
-      {% if view.fits_budget %}
-      <span class="badge badge-success badge-xs gap-1">
-        <i data-lucide="check" class="h-2.5 w-2.5"></i>
-        Within budget
-      </span>
-      {% else %}
-      <span class="badge badge-outline badge-xs">Over budget</span>
+      {% if view.item.available %}
+        {% if view.fits_budget %}
+        <span class="badge badge-success badge-xs gap-1">
+          <i data-lucide="check" class="h-2.5 w-2.5"></i>
+          Within budget
+        </span>
+        {% else %}
+        <span class="badge badge-outline badge-xs">Over budget</span>
+        {% endif %}
       {% endif %}
       {% if not view.item.available %}
       <span class="badge badge-warning badge-xs">Unavailable</span>
@@ -107,6 +109,7 @@
     >
       <input type="hidden" name="restaurant_id" value="{{ view.item.restaurant_id }}" />
       <input type="hidden" name="menu_item_id" value="{{ view.item.id }}" />
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
       <label>
         <span class="sr-only">Quantity for {{ view.item.name }}</span>
         <input
@@ -116,10 +119,10 @@
           max="20"
           step="1"
           value="1"
-          class="input input-bordered input-xs w-16 text-center"
+          class="input input-bordered input-xs w-16 text-center max-sm:input-sm max-sm:min-h-11 max-sm:w-20"
         />
       </label>
-      <button type="submit" class="btn btn-primary btn-xs gap-1.5">
+      <button type="submit" class="btn btn-primary btn-xs gap-1.5 max-sm:min-h-11">
         <i data-lucide="shopping-cart" class="h-3 w-3"></i>
         Add to cart
       </button>

@@ -3,9 +3,22 @@
     class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between lg:px-8"
   >
     <div class="max-w-xl">
-      <div class="flex items-center gap-2 text-sm font-semibold">
-        <i data-lucide="leaf" class="h-4 w-4 text-primary"></i>
-        Savor
+      <div class="flex items-center gap-2.5">
+        <img
+          src="{{ url_for('static', path='img/logo.svg') }}"
+          alt=""
+          class="h-8 w-8 shrink-0"
+        />
+        <span class="min-w-0">
+          <span class="font-display block text-sm font-extrabold leading-none tracking-tight">
+            Savor
+          </span>
+          <span
+            class="mt-0.5 block text-[8px] font-extrabold uppercase tracking-[0.24em] text-primary"
+          >
+            by Swiggy
+          </span>
+        </span>
       </div>
       <p class="mt-3 text-sm leading-6 text-base-content/60">
         A prototype for budget- and nutrition-aware meal discovery and planning. This build uses

@@ -24,7 +24,8 @@ adapters.
 ## Stack
 
 - Python 3.13, FastAPI, Pydantic v2, Uvicorn
-- Jinja2 + HTMX + Alpine.js + Tailwind CSS 4 + daisyUI 5 + Lucide
+- Jinja2 + HTMX + Alpine.js + Tailwind CSS 4 + daisyUI 5 + Lucide; self-hosted
+  Manrope font and a Swiggy-orange brand theme (`#fc8019`)
 - SQLite via SQLAlchemy 2.x async + Alembic
 - `uv` for Python, npm for the asset pipeline
 - pytest + HTTPX for tests
@@ -97,6 +98,17 @@ Copy `.env.example` to `.env` and adjust values. All settings use the
 | `SAVOR_SECRET_KEY` | development placeholder | Replace outside local development |
 
 Never commit `.env` or real credentials.
+
+## Deployment (Turso + Docker)
+
+Production runs from the included `Dockerfile` (single worker — see why in
+[DEPLOYMENT.md](DEPLOYMENT.md)) against Turso. The current deployment is the
+**mock prototype** for the Swiggy Builders Club application (no MCP
+credentials yet; live mode remains unavailable until Phase 6 lands). Set
+`SAVOR_DATABASE_URL` to the
+`libsql://` URL from `turso db show --url` and `SAVOR_TURSO_AUTH_TOKEN` (or the
+fallback `TURSO_AUTH_TOKEN`), and migrations run automatically on boot. Local
+development keeps working with the default SQLite URL unchanged.
 
 ## Project layout
 

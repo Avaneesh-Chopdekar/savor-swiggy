@@ -7,8 +7,48 @@
   themes: light --default, dark --prefersdark;
 }
 
+/* Brand font: Manrope, self-hosted from @fontsource/manrope (see
+   scripts/vendor-assets.mjs). Geometric sans in the spirit of modern food
+   brands; no external CDN at runtime. */
+@font-face {
+  font-family: "Manrope";
+  src: url("../fonts/manrope-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("../fonts/manrope-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("../fonts/manrope-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("../fonts/manrope-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("../fonts/manrope-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -19,9 +59,46 @@
   [x-cloak] {
     display: none !important;
   }
+
+  /* Savor brand theme: Swiggy orange primary with warm neutrals, layered over
+     the built-in daisyUI light/dark themes so the existing toggle keeps working. */
+  [data-theme="light"] {
+    --color-primary: #fc8019;
+    --color-primary-content: #ffffff;
+    --color-secondary: #b54708;
+    --color-secondary-content: #fff7ed;
+    --color-accent: #f59e0b;
+    --color-accent-content: #451a03;
+    --color-base-100: #fffdfb;
+    --color-base-200: #fff4e8;
+    --color-base-300: #ffe4c7;
+    --color-base-content: #431407;
+  }
+
+  [data-theme="dark"] {
+    --color-primary: #ff8b3d;
+    --color-primary-content: #431407;
+    --color-secondary: #ffb26b;
+    --color-secondary-content: #431407;
+    --color-accent: #fbbf24;
+    --color-accent-content: #451a03;
+    --color-base-100: #170d06;
+    --color-base-200: #241307;
+    --color-base-300: #3a2010;
+    --color-base-content: #ffedd5;
+  }
 }
 
 @layer utilities {
+  /* Prevent iOS Safari zooming into form fields on focus (needs >= 16px). */
+  @media (max-width: 639.98px) {
+    .input,
+    .select,
+    .textarea {
+      font-size: 1rem;
+    }
+  }
+
   .bg-grid {
     background-image: radial-gradient(
       circle at 1px 1px,

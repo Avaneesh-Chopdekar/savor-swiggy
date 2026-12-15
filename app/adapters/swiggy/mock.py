@@ -28,6 +28,7 @@ from app.adapters.swiggy.errors import (
     SwiggyValidationError,
 )
 from app.adapters.swiggy.fixtures import ADDRESSES, MENUS, RESTAURANTS
+from app.core.formatting import format_rupees
 
 MAX_CART_PAISE = 100_000  # Swiggy Food's documented ₹1,000 cart cap.
 DELIVERY_FEE_PAISE = 2_900
@@ -163,6 +164,9 @@ class MockSwiggyClient:
                     raise SwiggyValidationError(f"{item.name!r} is unavailable")
                 quantities[item.id] = quantities.get(item.id, 0) + requested.quantity
 
+            if any(quantity > 20 for quantity in quantities.values()):
+                raise SwiggyValidationError("Max 20 per item in a cart")
+
             lines = [
                 CartLine(
                     menu_item_id=menu_items[item_id].id,
@@ -179,8 +183,8 @@ class MockSwiggyClient:
 
             if total > MAX_CART_PAISE:
                 raise CartLimitExceededError(
-                    f"Cart total ₹{total / 100:,.0f} exceeds the "
-                    f"₹{MAX_CART_PAISE / 100:,.0f} Swiggy cart cap"
+                    f"Cart total {format_rupees(total)} exceeds the "
+                    f"{format_rupees(MAX_CART_PAISE)} Swiggy cart cap"
                 )
 
             self._cart = Cart(
@@ -204,12 +208,16 @@ class MockSwiggyClient:
     async def place_food_order(self, cart_id: str, idempotency_key: str) -> Order:
         await self._delay()
         async with self._lock:
-            existing = self._orders_by_key.get(idempotency_key)
-            if existing is not None:
-                return existing.model_copy(deep=True)
-
             if not idempotency_key.strip():
                 raise SwiggyValidationError("An idempotency key is required")
+            existing = self._orders_by_key.get(idempotency_key)
+            if existing is not None:
+                if existing.cart_id != cart_id:
+                    raise SwiggyValidationError(
+                        "Idempotency key was already used for a different cart"
+                    )
+                return existing.model_copy(deep=True)
+
             if self._cart.id != cart_id:
                 raise SwiggyValidationError("Cart changed since it was previewed; refresh the cart")
             if self._cart.is_empty:

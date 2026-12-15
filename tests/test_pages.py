@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from fastapi.testclient import TestClient
 
 
@@ -14,6 +16,27 @@ def test_home_renders_the_foundation_shell(client: TestClient) -> None:
     assert "Mock data" in response.text
     assert "Good food." in response.text
     assert "Plan my day" in response.text
+
+
+def _mobile_nav_class(html: str, label: str) -> str:
+    match = re.search(rf'class="([^"]*)"\s+aria-label="{label}"', html)
+    assert match, f"mobile nav link {label!r} missing"
+    return match.group(1)
+
+
+def test_mobile_navbar_highlights_only_the_current_page(client: TestClient) -> None:
+    decide_page = client.get("/decide")
+    assert "btn-primary" in _mobile_nav_class(decide_page.text, "Day plan")
+    discover_class = _mobile_nav_class(decide_page.text, "Discover restaurants")
+    assert "btn-ghost" in discover_class
+    assert "btn-primary" not in discover_class
+
+    discover_page = client.get("/discover")
+    assert "btn-primary" in _mobile_nav_class(discover_page.text, "Discover restaurants")
+    assert "btn-ghost" in _mobile_nav_class(discover_page.text, "Day plan")
+
+    home_page = client.get("/")
+    assert "btn-ghost" in _mobile_nav_class(home_page.text, "Discover restaurants")
 
 
 def test_nutrition_method_page_explains_provenance(client: TestClient) -> None:

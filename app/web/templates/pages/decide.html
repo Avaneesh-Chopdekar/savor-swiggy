@@ -6,12 +6,6 @@
 <section
   class="relative overflow-hidden rounded-[2rem] border border-base-300 bg-base-200/60 px-6 py-9 sm:px-10"
 >
-  <div
-    class="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/15 blur-3xl"
-  ></div>
-  <div
-    class="pointer-events-none absolute -bottom-32 -left-16 h-64 w-64 rounded-full bg-secondary/15 blur-3xl"
-  ></div>
   <div class="relative flex flex-wrap items-end justify-between gap-6">
     <div class="max-w-2xl">
       <span
@@ -111,7 +105,7 @@
       {% for preset in presets %}
       <a
         href="/decide?calories={{ preset.calories }}&protein={{ preset.protein }}&budget={{ selected_budget_rupees }}"
-        class="btn btn-xs {% if result.daily_calorie_target == preset.calories and result.daily_protein_target == preset.protein %}btn-primary{% else %}btn-ghost{% endif %}"
+        class="btn btn-xs max-sm:min-h-10 {% if result.daily_calorie_target == preset.calories and result.daily_protein_target == preset.protein %}btn-primary{% else %}btn-ghost{% endif %}"
       >
         {{ preset.label }}
       </a>

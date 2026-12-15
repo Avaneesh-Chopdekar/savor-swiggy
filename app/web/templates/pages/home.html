@@ -6,15 +6,22 @@
 <section
   class="relative overflow-hidden rounded-[2rem] border border-base-300 bg-base-200/60 px-6 py-12 sm:px-10 sm:py-16"
 >
-  <div
-    class="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-primary/15 blur-3xl"
-  ></div>
-  <div
-    class="pointer-events-none absolute -bottom-40 -left-20 h-80 w-80 rounded-full bg-secondary/15 blur-3xl"
-  ></div>
   <div class="bg-grid pointer-events-none absolute inset-0 opacity-40"></div>
 
   <div class="relative max-w-3xl">
+    <div class="mb-6 flex items-center gap-3">
+      <img src="{{ url_for('static', path='img/logo.svg') }}" alt="Savor logo" class="h-11 w-11" />
+      <span class="min-w-0">
+        <span class="font-display block text-xl font-extrabold leading-none tracking-tight">
+          Savor
+        </span>
+        <span
+          class="mt-1 block text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary"
+        >
+          by Swiggy
+        </span>
+      </span>
+    </div>
     <span
       class="badge badge-outline badge-sm gap-2 border-primary/30 bg-base-100/70 text-primary"
     >
